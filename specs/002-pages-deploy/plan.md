@@ -68,7 +68,7 @@ specs/002-pages-deploy/
 ```text
 .github/
 └── workflows/
-    └── pages.yml         # check → deploy → release
+    └── pages.yml         # check → build → deploy → release
 
 tests/e2e/visual.spec.js  # skip screenshot tests when not on macOS
 README.md                 # live URL, how publishing and release tags work
