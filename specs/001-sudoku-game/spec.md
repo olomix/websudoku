@@ -191,8 +191,8 @@ A player closes or reloads the page and comes back to the same puzzle with the s
 - **FR-032**: The game MUST work without an account or login.
 - **FR-033**: The game MUST work and look the same in current Chrome and current Safari, on desktop (macOS) and on phone (iOS Safari, Android Chrome).
 - **FR-034**: The game MUST have a light theme and a dark theme. It MUST follow the device's light/dark setting by default, and the player MUST be able to choose one manually.
-- **FR-035**: The light theme MUST use the "Soft modern" board: rounded outer frame, thin light lines between cells, dark lines around 3×3 boxes, a light tint on the selected cell's row, column and box, a stronger tint on cells with the same digit, and a red tint on conflicting cells. Reference: `design/board-styles.html`, style B.
-- **FR-036**: The dark theme MUST use the "Dark tiles" board: each cell a separate rounded tile on a dark background, 3×3 boxes split by wider gaps instead of thick lines, player digits in a green accent, and an outline on cells with the same digit. Reference: `design/board-styles.html`, style D.
+- **FR-035**: The light theme MUST use the "Soft modern" board: rounded outer frame, thin light lines between cells, dark lines around 3×3 boxes, a light tint on the selected cell's row, column and box, a stronger tint on cells with the same digit, and a red tint on conflicting cells. Reference: `design/board-styles.html`, style B. *The same-digit highlight also covers note cells that contain the digit; this rule is owned by the OpenSpec capability `board-highlight` (`openspec/specs/board-highlight/spec.md`).*
+- **FR-036**: The dark theme MUST use the "Dark tiles" board: each cell a separate rounded tile on a dark background, 3×3 boxes split by wider gaps instead of thick lines, player digits in a green accent, and an outline on cells with the same digit. Reference: `design/board-styles.html`, style D. *The same-digit highlight also covers note cells that contain the digit; this rule is owned by the OpenSpec capability `board-highlight` (`openspec/specs/board-highlight/spec.md`).*
 
 ### Key Entities
 
