@@ -73,7 +73,7 @@ export function remove(key) {
 }
 
 /**
- * @typedef {{ theme: "auto" | "light" | "dark", highlightConflicts: boolean, inputMode: "value" | "candidate" }} Settings
+ * @typedef {{ theme: "auto" | "light" | "dark", highlightConflicts: boolean, inputMode: "value" | "candidate" | "auto" }} Settings
  */
 
 /** @type {Settings} */
@@ -86,7 +86,7 @@ export function loadSettings() {
     theme: ["auto", "light", "dark"].includes(s.theme) ? s.theme : DEFAULT_SETTINGS.theme,
     highlightConflicts: typeof s.highlightConflicts === "boolean"
       ? s.highlightConflicts : DEFAULT_SETTINGS.highlightConflicts,
-    inputMode: s.inputMode === "candidate" ? "candidate" : "value",
+    inputMode: ["candidate", "auto"].includes(s.inputMode) ? s.inputMode : "value",
   };
 }
 

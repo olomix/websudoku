@@ -90,7 +90,7 @@ function render() {
   });
   $("paused-cover").hidden = game.status !== "paused";
   keypad.render({
-    candidateMode: settings.inputMode === "candidate",
+    mode: settings.inputMode,
     canUndo: game.status === "playing" && game.history.length > 0,
     canRedo: game.status === "playing" && game.future.length > 0,
   });
@@ -147,8 +147,13 @@ function edit(fn) {
 function enterDigit(d, asCandidate) {
   if (selected === null) return;
   const i = selected;
-  const candidate = asCandidate || settings.inputMode === "candidate";
-  edit(() => (candidate ? game.toggleCandidate(i, d) : game.setValue(i, d)));
+  // Shift + digit always edits notes, whatever the mode (cell-input spec).
+  const mode = asCandidate ? "candidate" : settings.inputMode;
+  edit(() => {
+    if (mode === "candidate") return game.toggleCandidate(i, d);
+    if (mode === "auto") return game.toggleAuto(i, d);
+    return game.setValue(i, d);
+  });
 }
 
 /** @param {"undo" | "redo"} which */
@@ -187,8 +192,12 @@ function showCompletion(result, best, improved) {
   });
 }
 
+/** @type {Record<string, "value" | "candidate" | "auto">} */
+const NEXT_MODE = { value: "candidate", candidate: "auto", auto: "value" };
+
+/** Notes: off → on → auto → off. */
 function toggleMode() {
-  settings.inputMode = settings.inputMode === "candidate" ? "value" : "candidate";
+  settings.inputMode = NEXT_MODE[settings.inputMode] ?? "value";
   storage.saveSettings(settings);
   render();
 }

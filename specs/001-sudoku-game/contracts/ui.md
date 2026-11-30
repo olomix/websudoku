@@ -19,7 +19,7 @@ Key matching uses the physical key (`code`), so it works on any layout.
 | Arrow keys | Move selection (stops at the edge) |
 | `1`–`9` (top row or numpad) | Enter the digit in the current mode |
 | Shift + `1`–`9` | Toggle the candidate, whatever the mode |
-| `N` or Space | Toggle the mode between value and candidate |
+| `N` or Space | Cycle the mode: off (value) → on (candidate) → auto → off |
 | Backspace / Delete | Clear the cell (value and candidates) |
 | `0`, letters, other keys | Ignored (spec edge case) |
 | Auto-repeat of a held key | Ignored, except arrow keys |
@@ -41,8 +41,12 @@ Digit entry rules:
 
 ## On-screen controls
 
-- Keypad: buttons 1–9, Clear, mode toggle (shows the current mode), Undo,
-  Redo. Shown on all screens; on narrow screens it sits below the board.
+- Keypad: buttons 1–9, Clear, mode button ("Notes: off / on / auto",
+  cycles the three modes), Undo, Redo. Shown on all screens; on narrow
+  screens it sits below the board.
+- Input modes, including "Notes: auto", are owned by the OpenSpec capability
+  `cell-input` (`openspec/specs/cell-input/spec.md`, change `auto-notes`
+  until archived); the digit entry rules below cover off and on.
 - Header: level selector (Easy, Moderate, Hard, Evil), "Puzzle #" field with
   Go, puzzle ID and level label, timer, Pause, Check, Copy link, theme
   switch (Auto / Light / Dark), conflict-highlight switch.
