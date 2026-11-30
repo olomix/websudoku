@@ -170,12 +170,19 @@ the Clear button) SHALL empty a player cell in every mode.
 
 ### Requirement: One undo step per press
 
-Each digit press, Shift + digit press or clear SHALL be one undo step in
-every mode, also when a press in "Notes: auto" turns a value into notes or
-notes into a value.
+Each digit press, Shift + digit press or clear that changes a cell SHALL be
+exactly one undo step in every mode, also when a press in "Notes: auto"
+turns a value into notes or notes into a value. A press that changes no
+cell SHALL leave the undo and redo history unchanged.
 
 #### Scenario: Undo across the value/notes boundary
 
 - **GIVEN** "Notes: auto" and a cell with a big 4
 - **WHEN** the player types 7 and then undoes once
 - **THEN** the cell shows a big 4 again
+
+#### Scenario: An ignored press keeps the history
+
+- **GIVEN** a move that can be redone, and a selected given cell
+- **WHEN** the player types a digit
+- **THEN** nothing changes, and the move can still be redone

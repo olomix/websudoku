@@ -103,6 +103,19 @@ describe("Auto mode with givens, undo and solving", () => {
     expect(g.toggleAuto(EMPTY, 1)).toBe(false);
   });
 
+  it("an ignored press keeps the undo and redo history", () => {
+    const g = newGame();
+    g.toggleAuto(EMPTY, 4);
+    g.toggleAuto(3, 6);
+    g.undo();
+    expect(g.future).toHaveLength(1);
+    expect(g.toggleAuto(0, 1)).toBe(false); // given cell
+    expect(g.toggleCandidate(EMPTY, 2)).toBe(false); // Shift + digit on a value
+    expect(g.history).toHaveLength(1);
+    expect(g.redo()).toBe(3);
+    expect(g.values[3]).toBe(6);
+  });
+
   it("does nothing while paused", () => {
     const g = newGame();
     g.pause("user");

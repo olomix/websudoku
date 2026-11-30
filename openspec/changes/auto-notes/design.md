@@ -14,7 +14,8 @@ Today (feature 001):
   `toggleMode()` flips between the two modes and saves the setting.
 - `web/js/core/game.js` keeps per cell a `value` (0–9) and a `candidates`
   bit mask; the invariant is "a value or notes, never both". Every change
-  goes through `apply(i, after)`, which records exactly one undo move.
+  goes through `apply(i, after)`, which records exactly one undo move, or
+  nothing (and keeps redo) when the cell does not change.
 - `web/js/ui/keypad.js` renders the mode button from a `candidateMode`
   boolean (`aria-pressed`, label "Notes: on/off") and shrinks the keypad
   digits in candidate mode.
@@ -53,7 +54,8 @@ The cell's digit set is derived, not stored:
 `set = value ? bit(value) : candidates`. Toggle `bit(d)`; then one bit →
 `{ value: d', candidates: 0 }`, two or more → `{ value: 0, candidates: set }`,
 none → `{ value: 0, candidates: 0 }`. The result goes through `apply`, so
-one press is one undo move, completion and `isSolved` work unchanged, and
+a press that changes the cell is one undo move (a no-op press records
+nothing), completion and `isSolved` work unchanged, and
 the "value or notes, never both" invariant holds. Like the other edits it
 does nothing on givens or when the game is not playing.
 

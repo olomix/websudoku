@@ -24,7 +24,8 @@ This change was first specified with spec-kit as `specs/003-auto-notes`
 - Shift + digit keeps adding or removing a small note in every mode.
 - A big digit made in auto mode is a real value: it counts for conflicts,
   Check, the same-digit highlight and completion, like "Notes: off".
-- Each press in auto mode is one undo step.
+- Each press in auto mode that changes a cell is one undo step; a press
+  that changes nothing leaves the undo history as it is.
 - Not breaking: saved games and settings from before this change load as
   before.
 
@@ -44,7 +45,7 @@ None (no specs exist in `openspec/specs/` yet).
 ## Impact
 
 - `web/js/core/game.js`: a toggle-in-auto-mode operation on the cell's
-  digit set, one undo step per press.
+  digit set, one undo step per press that changes the cell.
 - `web/js/main.js`, `web/js/ui/input.js`, `web/js/ui/keypad.js`: three-way
   mode cycle, button label and look.
 - `web/js/storage.js`: `inputMode` accepts `auto`; old values still load.
