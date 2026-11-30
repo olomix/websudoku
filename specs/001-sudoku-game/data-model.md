@@ -80,13 +80,19 @@ is still one move.
 | `puzzleId` | integer |
 | `level` | Level |
 | `timeMs` | integer |
-| `label` | `clean` or `assisted` |
+| `label` | `clean`, `assisted` or `replay` |
 | `date` | ISO date |
 
 ## Personal best (saved on the device)
 
 Map `puzzleId → { timeMs, date }`. Only `clean` results update it, and only
 when `timeMs` is lower than the stored value.
+
+
+The `replay` label, the solved list (`ws:v1:solved`) and the solved panel
+are owned by the OpenSpec capability `game-completion`
+(`openspec/specs/game-completion/spec.md`). A replay never changes the
+personal best.
 
 ## Settings (saved on the device)
 

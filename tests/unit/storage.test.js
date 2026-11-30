@@ -120,3 +120,41 @@ describe("input mode setting", () => {
     expect(loadSettings().inputMode).toBe("value");
   });
 });
+
+describe("solved list", () => {
+  let mem;
+  beforeEach(() => {
+    mem = new Map();
+    globalThis.localStorage = {
+      getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+      setItem: (k, v) => mem.set(k, v),
+      removeItem: (k) => mem.delete(k),
+    };
+  });
+
+  it("round-trips the last result per puzzle", async () => {
+    const { getSolved, hasSolved, recordSolved } = await import("../../web/js/storage.js");
+    expect(hasSolved(100001)).toBe(false);
+    recordSolved({ puzzleId: 100001, timeMs: 5000, label: "clean", date: "2026-11-30" });
+    recordSolved({ puzzleId: 100001, timeMs: 4000, label: "replay", date: "2026-11-30" });
+    expect(getSolved(100001)).toEqual({ label: "replay", timeMs: 4000, date: "2026-11-30" });
+    expect(hasSolved(100001)).toBe(true);
+    expect(hasSolved(100002)).toBe(false);
+  });
+
+  it("counts an older best time as solved", async () => {
+    const { getSolved, hasSolved } = await import("../../web/js/storage.js");
+    mem.set("ws:v1:best", JSON.stringify({ v: 1, times: { 300042: { timeMs: 1, date: "2026-11-01" } } }));
+    expect(getSolved(300042)).toBeNull();
+    expect(hasSolved(300042)).toBe(true);
+  });
+
+  it("ignores corrupt entries", async () => {
+    const { getSolved, hasSolved } = await import("../../web/js/storage.js");
+    mem.set("ws:v1:solved", JSON.stringify({ v: 1, results: { 1: { label: "weird", timeMs: 5 } } }));
+    expect(getSolved(1)).toBeNull();
+    expect(hasSolved(1)).toBe(false);
+    mem.set("ws:v1:solved", "{broken");
+    expect(getSolved(1)).toBeNull();
+  });
+});

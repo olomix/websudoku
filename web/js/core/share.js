@@ -10,7 +10,7 @@ import { formatTime } from "./timer.js";
  * @property {number} puzzleId
  * @property {1|2|3|4} level
  * @property {number} timeMs
- * @property {"clean" | "assisted"} label
+ * @property {"clean" | "assisted" | "replay"} label
  * @property {string} date ISO date (YYYY-MM-DD)
  */
 
@@ -24,16 +24,18 @@ export function puzzleLink(id, loc = globalThis.location) {
 }
 
 /**
+ * Label precedence (game-completion spec): replay > assisted > clean.
  * @param {{ puzzleId: number, level: 1|2|3|4, elapsedMs: number, assisted: boolean }} game
- * @param {Date} [now]
+ * @param {{ replay?: boolean, now?: Date }} [opts] replay: the puzzle was
+ *   already solved on this device before this game
  * @returns {Result}
  */
-export function buildResult(game, now = new Date()) {
+export function buildResult(game, { replay = false, now = new Date() } = {}) {
   return {
     puzzleId: game.puzzleId,
     level: game.level,
     timeMs: game.elapsedMs,
-    label: game.assisted ? "assisted" : "clean",
+    label: replay ? "replay" : game.assisted ? "assisted" : "clean",
     date: now.toISOString().slice(0, 10),
   };
 }

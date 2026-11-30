@@ -9,6 +9,7 @@ export const KEYS = /** @type {const} */ ({
   game: "ws:v1:game",
   best: "ws:v1:best",
   settings: "ws:v1:settings",
+  solved: "ws:v1:solved",
 });
 
 /** @returns {Storage | null} */
@@ -163,3 +164,36 @@ export function recordBest(r) {
   write(KEYS.best, { times: { ...times, [r.puzzleId]: best } });
   return { best, improved: true };
 }
+
+/**
+ * @typedef {{ label: "clean" | "assisted" | "replay", timeMs: number, date: string }} SolvedResult
+ */
+
+/**
+ * The last result stored for a solved puzzle, or null.
+ * @param {number} puzzleId
+ * @returns {SolvedResult | null}
+ */
+export function getSolved(puzzleId) {
+  const r = read(KEYS.solved)?.results?.[puzzleId];
+  const ok = r && ["clean", "assisted", "replay"].includes(r.label) && Number.isFinite(r.timeMs);
+  return ok ? r : null;
+}
+
+/**
+ * Remember a solved puzzle with its result (the last one wins).
+ * @param {{ puzzleId: number, timeMs: number, label: SolvedResult["label"], date: string }} r
+ */
+export function recordSolved(r) {
+  const results = read(KEYS.solved)?.results ?? {};
+  write(KEYS.solved, {
+    results: { ...results, [r.puzzleId]: { label: r.label, timeMs: r.timeMs, date: r.date } },
+  });
+}
+
+/**
+ * True when this device solved the puzzle before. A best time saved before
+ * the solved list existed counts too (game-completion spec).
+ * @param {number} puzzleId
+ */
+export const hasSolved = (puzzleId) => getSolved(puzzleId) !== null || getBest(puzzleId) !== null;

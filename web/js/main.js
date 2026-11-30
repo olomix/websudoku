@@ -14,6 +14,7 @@ import * as dialogs from "./ui/dialogs.js";
 import { createHeader } from "./ui/header.js";
 import { bindKeyboard } from "./ui/input.js";
 import { createKeypad } from "./ui/keypad.js";
+import { createSolvedPanel } from "./ui/solved-panel.js";
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
@@ -36,6 +37,11 @@ const keypad = createKeypad($("keypad"), {
   toggleMode,
   undo: () => undoRedo("undo"),
   redo: () => undoRedo("redo"),
+});
+const solvedPanel = createSolvedPanel($("solved-panel"), {
+  newPuzzle: () => void openRandom(game.level),
+  share: () => void copy(shareText(solvedResult(), puzzleLink(game.puzzleId)), "Result copied."),
+  playAgain,
 });
 const header = createHeader($("header"), {
   level: (l) => void openRandom(l),
@@ -89,6 +95,12 @@ function render() {
     paused: game.status === "paused",
   });
   $("paused-cover").hidden = game.status !== "paused";
+  const solved = game.status === "solved";
+  // A solved board takes no input, so the keypad gives way to the panel.
+  $("keypad").hidden = solved;
+  solvedPanel.render(solved
+    ? { ...solvedResult(), bestMs: storage.getBest(game.puzzleId)?.timeMs ?? null }
+    : null);
   keypad.render({
     mode: settings.inputMode,
     canUndo: game.status === "playing" && game.history.length > 0,
@@ -169,10 +181,36 @@ function afterEdit() {
   }
 }
 
+/**
+ * The stored result of the shown solved puzzle. A game solved before the
+ * solved list existed has none; then the label comes from the game itself.
+ * @returns {import("./core/share.js").Result}
+ */
+function solvedResult() {
+  const r = storage.getSolved(game.puzzleId);
+  return {
+    puzzleId: game.puzzleId,
+    level: game.level,
+    timeMs: r?.timeMs ?? game.elapsedMs,
+    label: r?.label ?? (game.assisted ? "assisted" : "clean"),
+    date: r?.date ?? new Date().toISOString().slice(0, 10),
+  };
+}
+
+/** Start the shown puzzle again from its givens; its solve will be a replay. */
+function playAgain() {
+  start({ id: game.puzzleId, level: game.level, givens: game.givens.join("") });
+}
+
 function complete() {
-  const result = buildResult(game);
+  // Read before recording this result, or every solve would be a replay.
+  const replay = storage.hasSolved(game.puzzleId);
+  const result = buildResult(game, { replay });
   const { best, improved } = storage.recordBest(result);
+  storage.recordSolved(result);
   say(`Solved in ${formatTime(result.timeMs)}.`);
+  // edit() rendered before this result was stored; draw the panel from it.
+  render();
   showCompletion(result, best, improved);
 }
 
