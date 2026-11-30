@@ -31,6 +31,13 @@ const look = (page, i) => cell(page, i).evaluate((el) => {
   return { background: s.backgroundColor, ring: s.boxShadow };
 });
 
+/** Color and size of the cell's first visible note. */
+const noteStyle = (page, i) => cell(page, i).locator(".cands span").filter({ hasText: /\d/ }).first()
+  .evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { color: s.color, size: s.fontSize, weight: s.fontWeight };
+  });
+
 test("value cells with the selected digit get the highlight, others do not", async ({ page }) => {
   await open(page, P.id);
   const another = P.givens.findIndex((g) => g !== 0 && g !== D);
@@ -89,9 +96,12 @@ for (const scheme of ["light", "dark"]) {
     await page.emulateMedia({ colorScheme: scheme });
     await open(page, P.id);
     await addNotes(page, NOTE, [D]);
+    await addNotes(page, NOTE_WITHOUT, [OTHER_DIGIT]);
     await cell(page, SEL).click();
     await expect(cell(page, NOTE)).toHaveClass(SAME);
     await expect(cell(page, OTHER)).toHaveClass(SAME);
     expect(await look(page, NOTE)).toEqual(await look(page, OTHER));
+    await expect(cell(page, NOTE_WITHOUT)).not.toHaveClass(SAME);
+    expect(await noteStyle(page, NOTE)).toEqual(await noteStyle(page, NOTE_WITHOUT));
   });
 }
