@@ -51,6 +51,7 @@ test("New puzzle opens another puzzle of the same level", async ({ page }) => {
   await expect(panel(page)).toBeHidden();
   await expect(page.locator("#keypad")).toBeVisible();
   await expect(page.locator(".cell.user")).toHaveCount(0);
+  await expect(page.locator(".clock")).not.toHaveText("0:00", { timeout: 3000 });
 });
 
 test("Play again resets the board and timer; the next solve is a replay and keeps the best", async ({ page }) => {
