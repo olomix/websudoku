@@ -3,17 +3,6 @@
 Work we will not do now, but must do later. Move an item into a spec
 (`/speckit-specify`) when we start it, and remove it from here when it ships.
 
-## Highlight the selected digit in notes too
-
-When a cell with a digit is selected, the same digit is highlighted on the
-board, but only in cells where it is a value. Cells with small notes
-(candidate marks) that contain the digit get no highlight.
-
-- Highlight the matching small note too, for example with a different color
-  or a ring on that one mark, so it is clear in which notes the digit is.
-- It must be visible in both themes (light "Soft modern", dark "Dark tiles")
-  and must not look the same as the value highlight or a conflict.
-
 ## Full keyboard control
 
 Every action must work from the keyboard, without a mouse or touch.

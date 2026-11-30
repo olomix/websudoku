@@ -64,7 +64,9 @@ export function createBoard(root, onSelect) {
       else if (value) cls.push("user");
       if (i === sel) cls.push("sel");
       else if (sel !== null && arePeers(i, sel)) cls.push("peer");
-      if (value && selValue && i !== sel && value === selValue) cls.push("same");
+      if (selValue && i !== sel && (value
+        ? value === selValue
+        : (v.candidates[i] & (1 << (selValue - 1))) !== 0)) cls.push("same");
       if (v.conflicts.has(i)) cls.push("conflict");
       if (v.wrong.has(i)) cls.push("wrong");
       const className = cls.join(" ");
