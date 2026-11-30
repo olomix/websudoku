@@ -1,6 +1,6 @@
 // Notes: auto (openspec/changes/auto-notes/specs/cell-input/spec.md).
 import { expect, test } from "@playwright/test";
-import { cell, firstEmpty, open, puzzle, type } from "./helpers.js";
+import { cell, fill, firstEmpty, open, puzzle, type } from "./helpers.js";
 
 const P = puzzle(100001);
 const modeButton = (page) => page.locator(".keypad .mode");
@@ -102,4 +102,15 @@ test("the keypad enters auto digits too", async ({ page }) => {
   await expect(cell(page, i)).toHaveText("2");
   await page.locator('.keypad [data-digit="5"]').click();
   await expect(marks(page, i)).toHaveText(only([2, 5]));
+});
+
+test("solving the puzzle in auto mode shows the completion message", async ({ page }) => {
+  await open(page, P.id);
+  await auto(page);
+  // In an empty cell, one digit in auto mode is the value.
+  await fill(page, P);
+  const dlg = page.locator("dialog#completion");
+  await expect(dlg).toBeVisible();
+  await expect(dlg.locator('[data-field="puzzle"]')).toHaveText(`#${P.id}`);
+  await expect(dlg.locator('[data-field="result"]')).toHaveText("clean");
 });
