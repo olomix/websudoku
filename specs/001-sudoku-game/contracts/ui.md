@@ -45,8 +45,7 @@ Digit entry rules:
   cycles the three modes), Undo, Redo. Shown on all screens; on narrow
   screens it sits below the board.
 - Input modes, including "Notes: auto", are owned by the OpenSpec capability
-  `cell-input` (`openspec/specs/cell-input/spec.md`, change `auto-notes`
-  until archived); the digit entry rules below cover off and on.
+  `cell-input` (`openspec/specs/cell-input/spec.md`); the digit entry rules below cover off and on.
 - Header: level selector (Easy, Moderate, Hard, Evil), "Puzzle #" field with
   Go, puzzle ID and level label, timer, Pause, Check, Copy link, theme
   switch (Auto / Light / Dark), conflict-highlight switch.

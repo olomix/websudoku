@@ -98,4 +98,4 @@ when `timeMs` is lower than the stored value.
 
 Input modes (`value` = Notes: off, `candidate` = Notes: on, `auto` = Notes:
 auto) are owned by the OpenSpec capability `cell-input`
-(`openspec/specs/cell-input/spec.md`, change `auto-notes` until archived).
+(`openspec/specs/cell-input/spec.md`).

@@ -59,4 +59,4 @@ absent. A failed write never stops the game.
 `inputMode` is `"value"` (Notes: off), `"candidate"` (Notes: on) or
 `"auto"` (Notes: auto); anything else loads as `"value"`. Input modes are
 owned by the OpenSpec capability `cell-input`
-(`openspec/specs/cell-input/spec.md`, change `auto-notes` until archived).
+(`openspec/specs/cell-input/spec.md`).
