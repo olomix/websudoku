@@ -107,7 +107,7 @@ Players solve the same puzzle ID and compare their solve times.
 
 **Acceptance Scenarios**:
 
-1. **Given** a solved puzzle, **When** the success message is shown, **Then** it shows the puzzle ID, level, solve time and the "clean" or "assisted" label.
+1. **Given** a solved puzzle, **When** the success message is shown, **Then** it shows the puzzle ID, level, solve time and the "clean" or "assisted" label. *A third label, "replay" (a puzzle already solved on this device), is owned by the OpenSpec capability `game-completion` (`openspec/specs/game-completion/spec.md`).*
 2. **Given** a solved puzzle, **When** the player uses "share result", **Then** a short text with the puzzle link, ID, level and time is put on the clipboard.
 3. **Given** the player solved the same ID before, **When** the player solves it again, **Then** the player's own best time for that ID is shown.
 4. **Given** any solved puzzle, **When** the result is shown, **Then** no online leaderboard is involved: comparison happens only through shared links and copied results.
@@ -180,7 +180,7 @@ A player closes or reloads the page and comes back to the same puzzle with the s
 - **FR-024**: The timer MUST pause when the page is hidden and when the player uses "pause". When the page is visible again, the timer resumes only if the pause came from hiding the page. While paused, the grid MUST be hidden.
 - **FR-025**: The player MUST be able to check the grid. The check MUST mark each wrong player digit and MUST NOT show correct digits for empty cells.
 - **FR-026**: The game MUST NOT offer a "show solution" action.
-- **FR-027**: When all cells hold correct final digits, the game MUST stop the timer and show a success message with puzzle ID, level, solve time and the label "clean" (no mistakes found by check) or "assisted".
+- **FR-027**: When all cells hold correct final digits, the game MUST stop the timer and show a success message with puzzle ID, level, solve time and the label "clean" (no mistakes found by check) or "assisted". *A third label, "replay" (a puzzle already solved on this device), is owned by the OpenSpec capability `game-completion` (`openspec/specs/game-completion/spec.md`).*
 - **FR-028**: The player MUST be able to copy a short result text (puzzle link, ID, level, time, label) for sharing.
 - **FR-029**: The game MUST store the player's best clean time per puzzle ID on the device and show it on completion.
 - **FR-030**: The game MUST save the current game (puzzle, digits, candidates, elapsed time, undo history not required) on the device and restore it after reload.
@@ -199,7 +199,7 @@ A player closes or reloads the page and comes back to the same puzzle with the s
 - **Puzzle**: one catalog entry. Attributes: ID, level, the 81 cells of givens, the solution.
 - **Level**: one of Easy, Moderate, Hard, Evil. Each puzzle belongs to exactly one level.
 - **Game state**: the player's work on one puzzle. Attributes: puzzle ID, final digit per cell, candidate set per cell, elapsed time, status (playing, paused or solved), "check found mistakes" flag, undo/redo history.
-- **Result**: a finished solve. Attributes: puzzle ID, level, solve time, clean/assisted label, date.
+- **Result**: a finished solve. Attributes: puzzle ID, level, solve time, clean/assisted label, date. *A third label, "replay" (a puzzle already solved on this device), is owned by the OpenSpec capability `game-completion` (`openspec/specs/game-completion/spec.md`).*
 - **Personal best**: the lowest clean solve time per puzzle ID on this device.
 
 ## Success Criteria *(mandatory)*

@@ -25,28 +25,19 @@ test("a check with mistakes makes the result assisted (US4 scenario 3)", async (
   await expect(page.locator('dialog#completion [data-field="result"]')).toHaveText("assisted");
 });
 
-test("solving the same ID again shows the personal best", async ({ page }) => {
+test("solving the same ID again is a replay and keeps the personal best", async ({ page }) => {
   await open(page, P.id);
   await fill(page, P);
-  const first = await page.locator('dialog#completion [data-field="time"]').textContent();
+  const first = (await page.locator('dialog#completion [data-field="time"]').textContent()).trim();
   await expect(page.locator('dialog#completion [data-field="your-best"]')).toContainText("(new)");
   // Another puzzle replaces the saved solved game, so this ID starts fresh.
   await open(page, 100002);
   await open(page, P.id);
   await fill(page, P);
-  // Either solve may be faster; the best shown is the faster one, and it is
-  // marked new only when the second solve beat the first.
-  const secs = (t) => t.trim().split(":").reduce((a, x) => a * 60 + Number(x), 0);
-  const second = await page.locator('dialog#completion [data-field="time"]').textContent();
-  const best = page.locator('dialog#completion [data-field="your-best"]');
-  if (secs(second) < secs(first)) {
-    await expect(best).toHaveText(`${second.trim()} (new)`);
-  } else if (secs(second) > secs(first)) {
-    await expect(best).toHaveText(first.trim());
-  } else {
-    // Same shown second: the milliseconds decide whether it is a new best.
-    await expect(best).toHaveText(new RegExp(`^${first.trim()}( \\(new\\))?$`));
-  }
+  // game-completion spec: a second solve on this device is a replay, which
+  // never changes the personal best.
+  await expect(page.locator('dialog#completion [data-field="result"]')).toHaveText("replay");
+  await expect(page.locator('dialog#completion [data-field="your-best"]')).toHaveText(first);
 });
 
 test("new puzzle opens another puzzle of the same level", async ({ page }) => {

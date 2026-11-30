@@ -42,7 +42,8 @@ Digit entry rules:
 ## On-screen controls
 
 - Keypad: buttons 1–9, Clear, mode button ("Notes: off / on / auto",
-  cycles the three modes), Undo, Redo. Shown on all screens; on narrow
+  cycles the three modes), Undo, Redo. Shown while the puzzle is not solved (a solved puzzle
+  shows the solved panel instead, see Solved panel); on narrow
   screens it sits below the board.
 - Input modes, including "Notes: auto", are owned by the OpenSpec capability
   `cell-input` (`openspec/specs/cell-input/spec.md`); the digit entry rules below cover off and on.
@@ -60,8 +61,17 @@ Digit entry rules:
 ## Completion message
 
 Shows: puzzle ID, level, time `m:ss` (or `h:mm:ss`), label `clean` /
-`assisted`, the personal best for this ID, and actions "Share result",
-"New puzzle (same level)".
+`assisted` / `replay`, the personal best for this ID, and actions "Share
+result", "New puzzle (same level)".
+
+## Solved panel
+
+While the shown puzzle is solved (live and after a reload), a panel replaces
+the keypad: time, label, personal best, and "New puzzle", "Share result"
+and "Play again". A second solve of a puzzle on this device is a `replay`
+and never changes the personal best. The completion behavior, labels and
+panel are owned by the OpenSpec capability `game-completion`
+(`openspec/specs/game-completion/spec.md`).
 
 ## Share text (clipboard)
 
@@ -69,6 +79,8 @@ Shows: puzzle ID, level, time `m:ss` (or `h:mm:ss`), label `clean` /
 Sudoku #300042 (Hard) — solved in 7:42, clean
 https://<host>/?id=300042
 ```
+
+The label at the end of the first line is `clean`, `assisted` or `replay`.
 
 ## Copy fallback
 

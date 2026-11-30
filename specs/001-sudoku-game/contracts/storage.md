@@ -60,3 +60,14 @@ absent. A failed write never stops the game.
 `"auto"` (Notes: auto); anything else loads as `"value"`. Input modes are
 owned by the OpenSpec capability `cell-input`
 (`openspec/specs/cell-input/spec.md`).
+
+## `ws:v1:solved`
+
+```json
+{ "v": 1, "results": { "300042": { "label": "replay", "timeMs": 401230, "date": "2026-11-30" } } }
+```
+
+The last result per solved puzzle. A puzzle counts as already solved when it
+is here or has a `ws:v1:best` entry; the next solve is then a `replay`.
+Owned by the OpenSpec capability `game-completion`
+(`openspec/specs/game-completion/spec.md`).

@@ -164,6 +164,25 @@ button, select, input { font: inherit; color: inherit; }
 
 .message { min-height: 1.4em; margin: 12px 0 0; text-align: center; color: var(--muted); }
 
+/* ---- solved panel (in place of the keypad) ---- */
+/* The display rules above would otherwise override the hidden attribute. */
+.keypad[hidden], .solved-panel[hidden] { display: none; }
+.solved-panel {
+  width: min(480px, calc(100vw - 24px));
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px 16px;
+}
+.solved-title { margin: 0 0 6px; font-size: 20px; font-weight: 700; }
+.solved-panel dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0 0 12px; }
+.solved-panel dt { color: var(--muted); }
+.solved-panel dt[hidden], .solved-panel dd[hidden] { display: none; }
+.solved-panel dd { margin: 0; font-variant-numeric: tabular-nums; }
+.solved-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (min-width: 760px) {
+  .solved-panel { width: 210px; }
+  .solved-actions { flex-direction: column; }
+}
+
 /* ---- dialogs ---- */
 dialog {
   border: 0; border-radius: 14px; padding: 20px 22px; max-width: min(420px, calc(100vw - 32px));
