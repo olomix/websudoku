@@ -3,9 +3,9 @@
 ## 1. Note cells get the same-digit highlight
 
 - [ ] 1.1 In `web/js/ui/board.js` `render()`, add `same` to a cell that has no value, is not the selected cell, and whose candidate mask has the bit of the selected value, per design "A note cell matches by its candidate bit"; verify `npm run typecheck` is clean and `npm test` passes
-- [ ] 1.2 Add `tests/e2e/highlight.spec.js` covering the `board-highlight` scenarios: value cells with the selected digit get `same` and a cell with another value does not; a note cell with the digit gets `same` and one without it does not; a peer note cell gets `same`; removing the note removes `same`; selecting a notes-only cell or an empty cell gives no `same` anywhere; verify `npx playwright test tests/e2e/highlight.spec.js` passes in all four projects
-- [ ] 1.3 In the same spec file, check in light and dark theme that a highlighted note cell has the same computed `background-color` and `box-shadow` as a highlighted value cell; verify it passes in Chromium and WebKit
-- [ ] 1.4 Add a note to `specs/001-sudoku-game/contracts/ui.md` that the same-digit highlight also covers note cells, with a pointer to `openspec/specs/board-highlight`; verify the note is there
+- [ ] 1.2 Add `tests/e2e/highlight.spec.js` covering the `board-highlight` scenarios: value cells with the selected digit get `same` and a cell with another value does not; a conflicting 5 in the selected cell's row shows the conflict background; a note cell with the digit gets `same` and one without it does not; a peer note cell gets `same`; Undo of an added note 5 removes `same` while the 5 stays selected; selecting a notes-only cell or an empty cell gives no `same` anywhere; verify `npx playwright test tests/e2e/highlight.spec.js` passes in all four projects
+- [ ] 1.3 In the same spec file, check in light and dark theme that a highlighted note cell has the same computed `background-color` and `box-shadow` as a highlighted value cell outside the selected cell's row, column and box (so it has no conflict); verify it passes in Chromium and WebKit
+- [ ] 1.4 In `specs/001-sudoku-game/spec.md`, add an italic pointer under FR-035 and FR-036, like the ones under FR-010 and FR-027: the same-digit highlight also covers note cells and is owned by the OpenSpec capability `board-highlight` (`openspec/specs/board-highlight/spec.md`); verify both pointers are there
 
 ## 2. Integration check
 

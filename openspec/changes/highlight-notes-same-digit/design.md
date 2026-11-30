@@ -54,9 +54,10 @@ so a cell is never matched twice.
 
 ## Risks / Trade-offs
 
-- [In the dark theme a ring on a note cell is thinner than on a big digit
-  and may be easy to miss] → accepted by the player after the mockup; a
-  stronger dark style can come later in the theme file alone.
+- [In the dark theme the highlight is only a 1.5 px ring with no
+  background, so it is a weaker signal than the light theme's fill] →
+  accepted by the player after the mockup; a stronger dark style can come
+  later in the theme file alone.
 - [Many notes contain the digit early in a game, so many cells light up] →
   this is the information the player wants; it disappears when another or
   an empty cell is selected.

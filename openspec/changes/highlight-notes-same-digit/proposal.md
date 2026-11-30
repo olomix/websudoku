@@ -17,9 +17,10 @@ first item on `TODO.md`.
 - Nothing else changes: an empty or notes-only selected cell still
   highlights nothing, and the selected cell itself keeps its own look.
 - This replaces the TODO wording that the note highlight "must not look the
-  same as the value highlight": four distinct designs (disc, ring, bold
-  digit, cell wash and note tile) were tried and rejected in favour of one
-  highlight for "this digit is here or may be here".
+  same as the value highlight": the distinct designs listed in `design.md`
+  (marks on the matching note, separate backgrounds, a new dark fill) were
+  tried and rejected in favour of one highlight for "this digit is here or
+  may be here".
 - Not breaking: no saved data and no setting changes.
 
 ## Capabilities
