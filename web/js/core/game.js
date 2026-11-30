@@ -109,6 +109,24 @@ export class Game {
     return this.apply(i, { value: 0, candidates: this.candidates[i] ^ bit(d) });
   }
 
+  /**
+   * Auto notes entry: toggle the digit in the cell's digit set (a value
+   * counts as a set of one). One digit left becomes the value, two or more
+   * become notes, none leaves the cell empty.
+   * @param {number} i
+   * @param {number} d 1-9
+   */
+  toggleAuto(i, d) {
+    if (!this.canEdit(i) || d < 1 || d > 9) return false;
+    const set = (this.values[i] ? bit(this.values[i]) : this.candidates[i]) ^ bit(d);
+    if (set === 0) return this.apply(i, { value: 0, candidates: 0 });
+    // A single bit: its index is the digit.
+    if ((set & (set - 1)) === 0) {
+      return this.apply(i, { value: 32 - Math.clz32(set), candidates: 0 });
+    }
+    return this.apply(i, { value: 0, candidates: set });
+  }
+
   /** @param {number} i */
   clear(i) {
     if (!this.canEdit(i)) return false;

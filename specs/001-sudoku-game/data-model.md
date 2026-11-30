@@ -94,4 +94,8 @@ when `timeMs` is lower than the stored value.
 |-------|------|---------|
 | `theme` | `auto` / `light` / `dark` | `auto` |
 | `highlightConflicts` | boolean | `true` (FR-006) |
-| `inputMode` | `value` / `candidate` | `value` |
+| `inputMode` | `value` / `candidate` / `auto` | `value` |
+
+Input modes (`value` = Notes: off, `candidate` = Notes: on, `auto` = Notes:
+auto) are owned by the OpenSpec capability `cell-input`
+(`openspec/specs/cell-input/spec.md`).

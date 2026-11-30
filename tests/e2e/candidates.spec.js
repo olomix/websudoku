@@ -36,6 +36,8 @@ test("N switches to candidate mode and back", async ({ page }) => {
   await page.keyboard.press("KeyN");
   await page.keyboard.press("Digit4");
   await expect(marks(page, i)).toHaveText(["", "", "", "4", "", "", "", "", ""]);
+  // Off → on → auto → off: back to off takes two more presses.
+  await page.keyboard.press("KeyN");
   await page.keyboard.press("KeyN");
   await page.keyboard.press("Digit4");
   await expect(cell(page, i)).toHaveText("4");

@@ -157,7 +157,7 @@ A player closes or reloads the page and comes back to the same puzzle with the s
 
 - **FR-008**: The player MUST be able to put any set of digits 1–9 into one empty cell as candidate marks.
 - **FR-009**: The game MUST show candidates as small digits in fixed positions inside the cell, smaller and in a different color than final digits. Candidate digits MUST be at least half the height of final digits, so that they stay easy to read.
-- **FR-010**: The player MUST be able to switch between final-digit mode and candidate mode with one action (on-screen toggle and one keyboard key), and MUST be able to add a candidate with a modifier key without a mode switch.
+- **FR-010**: The player MUST be able to switch between final-digit mode and candidate mode with one action (on-screen toggle and one keyboard key), and MUST be able to add a candidate with a modifier key without a mode switch. *Superseded in part: a third mode, "Notes: auto", and the three-step cycle (off → on → auto) are owned by the OpenSpec capability `cell-input` (`openspec/specs/cell-input/spec.md`).*
 - **FR-011**: Entering a final digit in a cell MUST remove all candidates in that cell.
 - **FR-012**: A cell that holds only candidates MUST count as empty for completion.
 

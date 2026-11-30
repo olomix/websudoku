@@ -93,3 +93,30 @@ describe("peek and markRead", () => {
     expect(tabA.isStale()).toBe(false);
   });
 });
+
+describe("input mode setting", () => {
+  const useMemory = () => {
+    const m = new Map();
+    globalThis.localStorage = {
+      getItem: (k) => (m.has(k) ? m.get(k) : null),
+      setItem: (k, v) => m.set(k, v),
+      removeItem: (k) => m.delete(k),
+    };
+  };
+
+  it("round-trips auto and keeps the older values", async () => {
+    const { loadSettings, saveSettings } = await import("../../web/js/storage.js");
+    useMemory();
+    for (const mode of ["auto", "candidate", "value"]) {
+      saveSettings({ theme: "auto", highlightConflicts: true, inputMode: mode });
+      expect(loadSettings().inputMode).toBe(mode);
+    }
+  });
+
+  it("loads an unknown mode as value", async () => {
+    const { loadSettings } = await import("../../web/js/storage.js");
+    useMemory();
+    localStorage.setItem("ws:v1:settings", JSON.stringify({ v: 1, inputMode: "turbo" }));
+    expect(loadSettings().inputMode).toBe("value");
+  });
+});

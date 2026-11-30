@@ -32,7 +32,8 @@ export function createKeypad(root, act) {
   });
   const mode = btn("Notes: off", "btn mode", act.toggleMode);
   mode.setAttribute("aria-pressed", "false");
-  mode.title = "Candidate mode (N or Space)";
+  mode.dataset.mode = "value";
+  mode.title = "Notes: off → on → auto (N or Space)";
   const undo = btn("Undo", "btn undo", act.undo);
   const redo = btn("Redo", "btn redo", act.redo);
   const clear = btn("Clear", "btn clear", act.clear);
@@ -41,13 +42,19 @@ export function createKeypad(root, act) {
   tools.append(mode, clear, undo, redo);
   root.replaceChildren(...digits, tools);
 
+  /** @type {Record<string, string>} */
+  const LABEL = { value: "Notes: off", candidate: "Notes: on", auto: "Notes: auto" };
+
   /**
-   * @param {{ candidateMode: boolean, canUndo: boolean, canRedo: boolean }} v
+   * @param {{ mode: "value" | "candidate" | "auto", canUndo: boolean, canRedo: boolean }} v
    */
   function render(v) {
-    root.classList.toggle("candidate-mode", v.candidateMode);
-    mode.setAttribute("aria-pressed", String(v.candidateMode));
-    mode.textContent = v.candidateMode ? "Notes: on" : "Notes: off";
+    // Digits shrink only for notes; in auto one press gives a value.
+    root.classList.toggle("candidate-mode", v.mode === "candidate");
+    mode.setAttribute("aria-pressed", String(v.mode !== "value"));
+    mode.classList.toggle("auto", v.mode === "auto");
+    mode.dataset.mode = v.mode;
+    mode.textContent = LABEL[v.mode];
     undo.disabled = !v.canUndo;
     redo.disabled = !v.canRedo;
   }
