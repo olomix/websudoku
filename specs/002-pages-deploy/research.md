@@ -27,12 +27,15 @@ repos/<owner>/<repo>/releases/latest`.
   (extra branch, history noise, write token for the whole job); moving the
   game to `/docs` (breaks the plan's layout and the dev server).
 
-## R2. One workflow, three jobs
+## R2. One workflow, four jobs
 
-- **Decision**: `.github/workflows/pages.yml` with jobs `check` → `deploy`
-  → `release`. Triggers: `push` to `main`, `pull_request` to `main`,
-  `workflow_dispatch`. `deploy` and `release` run only for `push` and
-  `workflow_dispatch` on `main`.
+- **Decision**: `.github/workflows/pages.yml` with jobs `check` → `build`
+  → `deploy` → `release`. Triggers: `push` to `main`, `pull_request` to
+  `main`, `workflow_dispatch`. `build`, `deploy` and `release` run only for
+  `push` and `workflow_dispatch` on `main`. Upload (`build`) and publish
+  (`deploy`) are separate jobs, as in GitHub's Pages template: when they ran
+  in one job, `deploy-pages` repeatedly could not see the artifact uploaded
+  moments before (2026-11-30).
 - **Rationale**: The checks are the same for pull requests and for `main`
   (FR-006), and `deploy` depends on `check` (FR-003). One file keeps the
   gate and the publish together.
@@ -43,7 +46,7 @@ repos/<owner>/<repo>/releases/latest`.
 ## R3. Permissions
 
 - **Decision**: Workflow default `permissions: contents: read`. `deploy`
-  adds `pages: write` and `id-token: write`. `release` adds
+  adds `pages: write` and `id-token: write`; `build` only reads. `release` adds
   `contents: write` to push one tag. No stored secrets; only
   `GITHUB_TOKEN`.
 - **Rationale**: FR-010. The publish rights exist only in the jobs that use

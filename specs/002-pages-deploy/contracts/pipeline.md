@@ -6,8 +6,8 @@ File: `.github/workflows/pages.yml`
 
 | Event | Branch | Jobs that run |
 |-------|--------|---------------|
-| `push` | `main` | `check`, `deploy`, `release` |
-| `workflow_dispatch` | `main` | `check`, `deploy`, `release` |
+| `push` | `main` | `check`, `build`, `deploy`, `release` |
+| `workflow_dispatch` | `main` | `check`, `build`, `deploy`, `release` |
 | `pull_request` | into `main` | `check` |
 
 A manual start on any other branch runs `check` only.
@@ -29,20 +29,34 @@ Runs on `ubuntu-latest`, Node 26, read-only token, timeout 15 min.
 
 Any failing step fails the job; nothing later runs.
 
-## Job `deploy`
+## Job `build`
 
-Needs `check`. Permissions `pages: write`, `id-token: write`. Environment
-`github-pages`, its URL is the published address. Timeout 10 min.
+Needs `check`; runs only for `main`. Permission `contents: read`. Timeout
+10 min. Outputs `current` and `artifact`.
 
 1. Checkout (shallow).
 2. Head check: if `github.sha` is not the current head of `main`, set
    output `current=false`, write a note to the run summary and skip the
    next steps (a re-run of an older run). If the head of `main` cannot be
    read, the job fails.
-3. `actions/configure-pages`
-4. `actions/upload-pages-artifact` with `path: web` and the artifact name
-   `github-pages-<run attempt>`
-5. `actions/deploy-pages` with that artifact name
+3. Name the artifact `github-pages-<run attempt>` and output the name.
+4. `actions/configure-pages`
+5. `actions/upload-pages-artifact` with `path: web` and that name
+
+## Job `deploy`
+
+Needs `build`; runs only when `build` reported `current=true`. Permissions
+`contents: read`, `pages: write`, `id-token: write`. Environment
+`github-pages`, its URL is the published address. Timeout 10 min.
+
+1. Head check again through the API (a re-run of only this job reuses
+   `build`'s old output); if not current, note it and skip step 2.
+2. `actions/deploy-pages` with the artifact name from `build`.
+
+Upload and deploy are separate jobs, as in GitHub's Pages template:
+`deploy-pages` lists artifacts through the artifact service, which may not
+yet show an upload made moments earlier in the same job (three deploy
+attempts on 2026-11-30 failed that way).
 
 ## Job `release`
 

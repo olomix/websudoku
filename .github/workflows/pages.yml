@@ -46,19 +46,19 @@ jobs:
             test-results/
           if-no-files-found: ignore
 
-  deploy:
+  # Upload and deploy run in separate jobs, as in GitHub's Pages template:
+  # deploy-pages lists the run's artifacts through the artifact service, which
+  # may not show an upload made moments earlier in the same job.
+  build:
     needs: check
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      contents: read
     outputs:
       current: ${{ steps.head.outputs.current }}
+      artifact: ${{ steps.name.outputs.artifact }}
     steps:
       - uses: actions/checkout@v7.0.1
       # A re-run keeps its original commit; publishing it after a newer one
@@ -79,20 +79,61 @@ jobs:
             echo "current=false" >> "$GITHUB_OUTPUT"
             echo "Not published: $SHA is no longer the head of main ($head)." >> "$GITHUB_STEP_SUMMARY"
           fi
+      # The attempt number keeps a re-run of this job from finding two
+      # artifacts with one name; deploy reads the name from this output, so a
+      # re-run of deploy alone still finds the artifact this job uploaded.
+      - name: Name the Pages artifact
+        id: name
+        env:
+          ATTEMPT: ${{ github.run_attempt }}
+        run: echo "artifact=github-pages-$ATTEMPT" >> "$GITHUB_OUTPUT"
       - if: steps.head.outputs.current == 'true'
         uses: actions/configure-pages@v6.0.0
-      # Only the game itself is public: no tests, tools or specs. The attempt
-      # number keeps a re-run from finding two artifacts with one name.
+      # Only the game itself is public: no tests, tools or specs.
       - if: steps.head.outputs.current == 'true'
         uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: web
-          name: github-pages-${{ github.run_attempt }}
+          name: ${{ steps.name.outputs.artifact }}
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.current == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      current: ${{ steps.head.outputs.current }}
+    steps:
+      # A re-run of only this job reuses build's old output, so check again
+      # that main has not moved on since.
+      - name: Check that this commit is still the head of main
+        id: head
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          head=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
+          [ -n "$head" ] || { echo "::error::cannot read the head of main"; exit 1; }
+          if [ "$head" = "$SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "Not published: $SHA is no longer the head of main ($head)." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - if: steps.head.outputs.current == 'true'
         id: deployment
         uses: actions/deploy-pages@v5.0.1
         with:
-          artifact_name: github-pages-${{ github.run_attempt }}
+          artifact_name: ${{ needs.build.outputs.artifact }}
 
   release:
     needs: deploy
