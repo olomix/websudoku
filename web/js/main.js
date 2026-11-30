@@ -199,7 +199,14 @@ function solvedResult() {
 
 /** Start the shown puzzle again from its givens; its solve will be a replay. */
 function playAgain() {
-  start({ id: game.puzzleId, level: game.level, givens: game.givens.join("") });
+  // A solved game saved before the solved list existed is not in it, and an
+  // assisted one has no best time either; record it so the replay is one.
+  if (!storage.hasSolved(game.puzzleId)) storage.recordSolved(solvedResult());
+  const p = { id: game.puzzleId, level: game.level, givens: game.givens.join("") };
+  // A player request like New puzzle, so a pending load cannot replace it.
+  void playerRequest(async (mine) => {
+    if (mine === request) start(p);
+  });
 }
 
 function complete() {

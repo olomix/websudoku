@@ -64,7 +64,15 @@ test("Play again resets the board and timer; the next solve is a replay and keep
   await expect(page.locator("#keypad")).toBeVisible();
   await expect(panel(page)).toBeHidden();
   await expect(page.locator(".cell.user")).toHaveCount(0);
-  await expect(page.locator(".clock")).toHaveText(/^0:0\d$/);
+  // A fresh game: no history to undo, and the saved time starts from zero
+  // (well below the first solve, which took seconds of typing).
+  await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
+  const times = await page.evaluate(() => ({
+    replay: JSON.parse(localStorage.getItem("ws:v1:game")).elapsedMs,
+    first: JSON.parse(localStorage.getItem("ws:v1:solved")).results["100001"].timeMs,
+  }));
+  expect(times.replay).toBeLessThan(1000);
+  expect(times.first).toBeGreaterThan(times.replay);
   await solveAndClose(page);
   await expect(panelField(page, "result")).toHaveText("replay");
   await expect(panelField(page, "best")).toHaveText(best);
@@ -86,4 +94,43 @@ test("a reload during a replay keeps it a replay", async ({ page }) => {
   // Cell i already holds its digit; typing it again would clear it.
   await solveAndClose(page, [i]);
   await expect(panelField(page, "result")).toHaveText("replay");
+});
+
+// Data saved before the solved list existed (game-completion: "Already-solved
+// puzzles are remembered"). addInitScript runs on every load, so seed once.
+async function seedOnce(page, entries) {
+  await page.addInitScript((entries) => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, JSON.stringify(v));
+  }, entries);
+}
+
+test("an older best time makes the next solve a replay that keeps the best", async ({ page }) => {
+  await seedOnce(page, { "ws:v1:best": { v: 1, times: { 100001: { timeMs: 999_000, date: "2026-11-01" } } } });
+  await open(page, P.id);
+  await solveAndClose(page);
+  await expect(panelField(page, "result")).toHaveText("replay");
+  await expect(panelField(page, "best")).toHaveText("16:39");
+});
+
+test("an older assisted solved game shows its panel, and Play again is a replay", async ({ page }) => {
+  await seedOnce(page, {
+    "ws:v1:game": {
+      v: 1, puzzleId: P.id, values: P.solution, candidates: new Array(81).fill(0),
+      elapsedMs: 61_000, status: "solved", pauseReason: null, assisted: true,
+      savedAt: "2026-11-01T10:00:00Z", rev: 1,
+    },
+  });
+  await open(page, P.id);
+  await expect(panel(page)).toBeVisible();
+  await expect(page.locator("#keypad")).toBeHidden();
+  await expect(panelField(page, "time")).toHaveText("1:01");
+  await expect(panelField(page, "result")).toHaveText("assisted");
+  await expect(panelField(page, "best")).toBeHidden();
+  await panel(page).getByRole("button", { name: "Play again" }).click();
+  await expect(page.locator(".cell.user")).toHaveCount(0);
+  await solveAndClose(page);
+  await expect(panelField(page, "result")).toHaveText("replay");
+  await expect(panelField(page, "best")).toBeHidden();
 });

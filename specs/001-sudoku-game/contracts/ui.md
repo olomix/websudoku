@@ -42,7 +42,8 @@ Digit entry rules:
 ## On-screen controls
 
 - Keypad: buttons 1–9, Clear, mode button ("Notes: off / on / auto",
-  cycles the three modes), Undo, Redo. Shown on all screens; on narrow
+  cycles the three modes), Undo, Redo. Shown while the puzzle is not solved (a solved puzzle
+  shows the solved panel instead, see Solved panel); on narrow
   screens it sits below the board.
 - Input modes, including "Notes: auto", are owned by the OpenSpec capability
   `cell-input` (`openspec/specs/cell-input/spec.md`); the digit entry rules below cover off and on.

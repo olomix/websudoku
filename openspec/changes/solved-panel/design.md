@@ -60,9 +60,11 @@ recording this result) → `buildResult(game, { replay })` with label
 `replay` > `assisted` > `clean` → `recordBest(result)` (unchanged: only
 `clean` counts) → `recordSolved(result)` → dialog and panel.
 
-Play again needs no flag on the game: its puzzle is always already in the
-solved list, so the same rule labels it `replay`, also after a reload in the
-middle of the replay.
+Play again needs no flag on the game. Before it starts, it makes sure the
+puzzle is in the solved list: a solved game saved before this change (for
+example an assisted one, which has no best time) is not, so Play again
+records the shown result first. The same rule then labels the new game
+`replay`, also after a reload in the middle of the replay.
 
 *Alternative:* a `replay` flag saved in `ws:v1:game`. Rejected: it changes
 the saved game format and duplicates what the solved list already says.
@@ -85,9 +87,10 @@ after the first solve the puzzle is in the list, so a reload would show
 - New puzzle → `openRandom(game.level)` (same as the dialog).
 - Share result → the existing `copy(shareText(result, link))` with its
   fallback dialog; the panel is not a dialog, so no "Back" is needed.
-- Play again → `start(puzzle)` without a saved game: a new `Game` from the
-  givens, timer at zero, empty history, force-saved like any started game.
-  The address stays the same.
+- Play again → a player request (like New puzzle, so a pending load cannot
+  replace it) that calls `start(puzzle)` without a saved game: a new `Game`
+  from the givens, timer at zero, empty history, force-saved like any started
+  game. The address stays the same.
 
 ### D5. Tests
 
