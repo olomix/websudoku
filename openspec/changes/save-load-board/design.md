@@ -99,7 +99,7 @@ submit --> playerRequest ticket (a pending Go or level pick is superseded)
      |
 decodeBoard --fail--> message (format/version/check), keep game
      | ok
-progress question (D5) --Back--> keep game
+progress question (D5) --Back, Escape or close--> keep game, request ends
      | Replace or no question
 getPuzzle(id) --null--> "Puzzle not found", keep game
      | puzzle (network error: LOAD_ERROR, keep game)
@@ -118,6 +118,12 @@ start(p, saved, { loaded: true }) --> force-save ws:v1:game, ?id=,
   is taken on submit, before decoding, so even a rejected string supersedes
   an earlier pending Go and its message is not replaced by that Go's
   board.
+- The progress question runs inside that request, so every way out of it
+  must end the request: Replace continues; Back, Escape and any other
+  close of the dialog decline the load and let the request callback
+  return, so `playerRequest` cleanup runs (start-up fallback, adoption of
+  another tab's save). `dialogs.js` runs no action on Escape today, so the
+  question resolves on its `close` event, not only on its buttons.
 - `start` gets a `loaded` option: a restored game is normally not written
   back (it would echo to other tabs), but a loaded one is new, so it is
   saved with `force`, and selection and Check marks are cleared.
@@ -138,7 +144,8 @@ start(p, saved, { loaded: true }) --> force-save ws:v1:game, ?id=,
 - Save dialog: name field (`maxlength=40`), **Save** (disabled while the
   trimmed name is empty), **Copy as text**, **Cancel**. Enter in the field
   saves. A name that exists opens a replace question with **Replace** and
-  **Back**.
+  **Back**; Escape or any other close counts as Back, as for every
+  question in this change.
 - Load dialog: the list (name, level, number, date; **Load** and
   **Delete** per row, or "No saved boards yet"), a one-line text field,
   **Paste from clipboard**, **Load** for the field, **Close**.
