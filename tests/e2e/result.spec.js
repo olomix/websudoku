@@ -69,7 +69,7 @@ test("solving a loaded board with no Check is assisted and sets no best time", a
   await page.click("#load");
   await page.fill("#board-text", text);
   await page.click("#load-text");
-  await expect(page.locator(".clock")).toHaveText(/^0:0\d$/);
+  await expect(page.locator(".clock")).toHaveText(/^0:0[01]$/);
   await fill(page, P);
   const dlg = page.locator("dialog#completion");
   await expect(dlg.locator('[data-field="result"]')).toHaveText("assisted");

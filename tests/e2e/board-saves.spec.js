@@ -25,6 +25,19 @@ const savesOf = (page) =>
 
 const undo = (page) => page.getByRole("button", { name: "Undo" });
 
+/**
+ * Give the shown game of puzzle `p` some play time: write an auto-save at
+ * `ms` and reload. Its newer revision makes the page-hide save skip, so the
+ * reload restores it.
+ */
+async function withPlayTime(page, p, ms) {
+  await page.evaluate(({ id, values, ms }) => localStorage.setItem("ws:v1:game", JSON.stringify({
+    v: 1, puzzleId: id, values, candidates: new Array(81).fill(0), elapsedMs: ms,
+    status: "playing", pauseReason: null, assisted: false, savedAt: new Date().toISOString(), rev: 9999,
+  })), { id: p.id, values: p.givens, ms });
+  await page.reload();
+}
+
 async function saveAs(page, name) {
   await page.click("#save");
   await page.fill("#save-name", name);
@@ -85,6 +98,23 @@ test.describe("save", () => {
     await page.click("dialog#replace-save #back");
     await expect(page.locator("#save-name")).toHaveValue("lunch");
     await page.keyboard.press("Escape");
+    expect(await savesOf(page)).toEqual([old]);
+  });
+
+  test("a take-over during the replace question does not reopen Save", async ({ page, context }) => {
+    await open(page, P.id);
+    await saveAs(page, "lunch");
+    const [old] = await savesOf(page);
+    await type(page, firstEmpty(P, 0), 8);
+    await saveAs(page, "lunch");
+    await expect(page.locator("dialog#replace-save")).toBeVisible();
+    const other = await context.newPage();
+    await open(other, P.id);
+    await type(other, firstEmpty(P, 1), 7);
+    await expect(cell(page, firstEmpty(P, 1))).toHaveText("7");
+    await expect(page.locator("dialog#replace-save")).toHaveCount(0);
+    await page.waitForTimeout(300);
+    await expect(page.locator("dialog#save-dialog")).toHaveCount(0);
     expect(await savesOf(page)).toEqual([old]);
   });
 
@@ -191,20 +221,19 @@ test.describe("load", () => {
 
   test("loading a save of the same puzzle starts a new game with its cells", async ({ page }) => {
     await open(page, P.id);
+    await withPlayTime(page, P, 125_000);
+    await expect(page.locator(".clock")).toHaveText(/^2:0\d$/);
     const [a, b, c] = [0, 1, 2].map((n) => firstEmpty(P, n));
     for (const i of [a, b, c]) await type(page, i, P.solution[i]);
     await saveAs(page, "three");
     const saved = await cellsOf(page);
-    await page.click("#pause");
-    await page.waitForTimeout(1100);
-    await page.click("#resume");
     await type(page, firstEmpty(P, 3), 8);
     await page.click("#load");
     await page.locator('#saves li[data-name="three"] .load-save').click();
     await page.click("dialog#replace-board #replace");
     await expect(cell(page, firstEmpty(P, 3))).toHaveAttribute("data-value", "0");
     expect(await cellsOf(page)).toEqual(saved);
-    await expect(page.locator(".clock")).toHaveText(/^0:0\d$/);
+    await expect(page.locator(".clock")).toHaveText(/^0:0[01]$/);
     await expect(undo(page)).toBeDisabled();
   });
 
@@ -284,6 +313,29 @@ test.describe("load", () => {
     });
   });
 
+  test("a load declined during start-up takes over another tab's newer game", async ({ page, context }) => {
+    await open(page, P.id);
+    await type(page, firstEmpty(P), 8);
+    await page.route("**/puzzles/level-1-*.json", async (r) => {
+      await new Promise((res) => setTimeout(res, 3000));
+      await r.continue().catch(() => {});
+    });
+    await page.goto(`/?id=${P.id}`);
+    await loadText(page, boardOf(Q));
+    await expect(page.locator("dialog#replace-board")).toBeVisible();
+    const other = await context.newPage();
+    const R = puzzle(300001);
+    await open(other, R.id);
+    const a = firstEmpty(R);
+    await type(other, a, 8);
+    await page.click("dialog#replace-board #back");
+    await expect(page.locator(".info .id")).toHaveText(`#${R.id}`);
+    await expect(cell(page, a)).toHaveText("8");
+    await page.waitForTimeout(3500);
+    await expect(cell(other, a)).toHaveText("8");
+    expect(await other.evaluate(() => JSON.parse(localStorage.getItem("ws:v1:game")).puzzleId)).toBe(R.id);
+  });
+
   test("no question when the board on screen is solved", async ({ page }) => {
     await open(page, P.id);
     await fill(page, P);
@@ -358,7 +410,7 @@ test.describe("load", () => {
     await expect(page.locator(".cell.wrong")).toHaveCount(1);
     await loadText(page, boardOf(P, (v) => { v[a] = P.solution[a] === 9 ? 1 : 9; }));
     await page.click("dialog#replace-board #replace");
-    await expect(page.locator(".clock")).toHaveText(/^0:0\d$/);
+    await expect(page.locator(".clock")).toHaveText(/^0:0[01]$/);
     await expect(cell(page, a)).toHaveAttribute("data-value", String(P.solution[a] === 9 ? 1 : 9));
     await expect(page.locator(".cell.wrong")).toHaveCount(0);
   });

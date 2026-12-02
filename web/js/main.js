@@ -338,8 +338,14 @@ function openSave(name = "", error = "") {
 function saveAs(name) {
   const n = storage.saveName(name);
   if (!n) return;
-  if (storage.findSave(n)) dialogs.askReplaceSave(n, () => storeSave(n), () => openSave(n));
-  else storeSave(n);
+  // A take-over of another tab's game also closes the question; Back must
+  // not reopen Save over a board the player did not choose to save.
+  const shown = game;
+  if (storage.findSave(n)) {
+    dialogs.askReplaceSave(n, () => storeSave(n), () => { if (game === shown) openSave(n); });
+  } else {
+    storeSave(n);
+  }
 }
 
 /** @param {string} name trimmed */
@@ -658,7 +664,14 @@ const START_ERROR = "The game could not start. Check the connection and reload t
  * Start-up again (address first, then the save) after a player request
  * during start-up started nothing.
  */
-function startFallback() {
+async function startFallback() {
+  // Another tab saved a newer game while this request ran (a load question
+  // can stay open as long as the player likes): take it over. Booting would
+  // read it as current and force the address puzzle over it.
+  if (storage.isStale()) {
+    await adoptSaved();
+    if (game || storage.isStale()) return;
+  }
   const mine = ++request;
   return boot(mine).catch((e) => {
     console.error(e);
