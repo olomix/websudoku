@@ -339,6 +339,40 @@ test.describe("load", () => {
     await keep(`This board does not match puzzle #${P.id}. Your current game is kept.`);
   });
 
+  test("a board from a newer version is refused with its own message", async ({ page }) => {
+    await open(page, P.id);
+    const a = firstEmpty(P);
+    await type(page, a, 8);
+    await loadText(page, boardOf(P).replace(/^ws1\./, "ws2."));
+    await expect(page.locator("#message")).toHaveText(
+      "This board was saved by a newer version of the game. Your current game is kept.");
+    await expect(cell(page, a)).toHaveText("8");
+    await expect(undo(page)).toBeEnabled();
+  });
+
+  test("a load clears the marks of an earlier Check", async ({ page }) => {
+    await open(page, P.id);
+    const a = firstEmpty(P);
+    await type(page, a, P.solution[a] === 9 ? 1 : 9);
+    await page.getByRole("button", { name: "Check" }).click();
+    await expect(page.locator(".cell.wrong")).toHaveCount(1);
+    await loadText(page, boardOf(P, (v) => { v[a] = P.solution[a] === 9 ? 1 : 9; }));
+    await page.click("dialog#replace-board #replace");
+    await expect(page.locator(".clock")).toHaveText(/^0:0\d$/);
+    await expect(cell(page, a)).toHaveAttribute("data-value", String(P.solution[a] === 9 ? 1 : 9));
+    await expect(page.locator(".cell.wrong")).toHaveCount(0);
+  });
+
+  test("a save made in another tab is listed", async ({ page, context }) => {
+    await open(page, P.id);
+    const other = await context.newPage();
+    await open(other, P.id);
+    await saveAs(other, "from the other tab");
+    await other.close();
+    await page.click("#load");
+    await expect(page.locator("#saves li .save-name")).toHaveText(["from the other tab"]);
+  });
+
   test("Paste from clipboard fills the field", async ({ page }) => {
     await stubReadClipboard(page);
     await open(page, P.id);
