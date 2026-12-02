@@ -138,6 +138,21 @@ test.describe("save", () => {
     expect(await savesOf(page)).toEqual([old]);
   });
 
+  test("a new game during start-up keeps the not-found message", async ({ page }) => {
+    await open(page, P.id);
+    await type(page, firstEmpty(P), 8);
+    await page.route("**/puzzles/level-1-*.json", async (r) => {
+      await new Promise((res) => setTimeout(res, 1000));
+      await r.continue().catch(() => {});
+    });
+    await page.goto("/");
+    await page.fill(".goto input", "999");
+    await page.press(".goto input", "Enter");
+    await expect(page.locator("dialog#not-found")).toBeVisible();
+    await expect(page.locator(".info .id")).toHaveText(`#${P.id}`);
+    await expect(page.locator("dialog#not-found")).toBeVisible();
+  });
+
   test("Replace stores the new board under the name", async ({ page }) => {
     await open(page, P.id);
     await saveAs(page, "lunch");

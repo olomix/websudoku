@@ -155,7 +155,8 @@ start(p, saved, { loaded: true }) --> force-save ws:v1:game, ?id=,
   **Back** (back reopens the Load dialog).
 - Messages after a load go to the existing message line.
 - A dialog belongs to the board it was opened for: every new game (Go, a
-  level, a take-over, a load) closes any open dialog, so Save, Copy as
+  level, a take-over, a load) closes any open dialog except "Puzzle not
+  found", which belongs to no board, so Save, Copy as
   text and Replace can never act on a board that replaced the one the
   player saw. A question closed this way counts as Back, and Back reopens
   Save only while the same game is shown.

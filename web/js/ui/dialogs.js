@@ -52,6 +52,14 @@ function open(id, title, body, actions, onClose) {
   return d;
 }
 
+/**
+ * Close the open dialog unless it belongs to no board: the "Puzzle not
+ * found" message stays when a new game starts behind it.
+ */
+export function closeBoardDialog() {
+  if (current && current.id !== "not-found") close();
+}
+
 export function close() {
   const d = current;
   if (!d) return;

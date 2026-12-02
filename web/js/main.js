@@ -314,7 +314,7 @@ function start(p, saved, { auto = false } = {}) {
 function show(next, o) {
   // A dialog belongs to the board it was opened for (Save would store, or
   // Copy as text copy, the new board instead), so a new game closes it.
-  dialogs.close();
+  dialogs.closeBoardDialog();
   game = next;
   if (o.fromSave && document.visibilityState === "visible") game.resume("hidden");
   if (!o.fromSave && document.visibilityState === "hidden") game.pause("hidden");
