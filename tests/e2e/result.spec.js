@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { encodeBoard } from "../../web/js/core/board-string.js";
 import { fill, firstEmpty, open, puzzle, stubClipboard, type } from "./helpers.js";
 
 const P = puzzle(100001);
@@ -59,4 +60,19 @@ test("after a blocked share, Back returns to the completion dialog", async ({ pa
   await page.locator("dialog#copy-fallback").getByRole("button", { name: "Back" }).click();
   await expect(page.locator("dialog#completion")).toBeVisible();
   await expect(page.locator("dialog#completion #new-puzzle")).toBeVisible();
+});
+
+test("solving a loaded board with no Check is assisted and sets no best time", async ({ page }) => {
+  await open(page, P.id);
+  // A board string of the puzzle's givens, as a friend would send it.
+  const text = encodeBoard({ puzzleId: P.id, values: P.givens, candidates: new Array(81).fill(0) });
+  await page.click("#load");
+  await page.fill("#board-text", text);
+  await page.click("#load-text");
+  await expect(page.locator(".clock")).toHaveText(/^0:0\d$/);
+  await fill(page, P);
+  const dlg = page.locator("dialog#completion");
+  await expect(dlg.locator('[data-field="result"]')).toHaveText("assisted");
+  await expect(dlg.locator('[data-field="your-best"]')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("ws:v1:best"))).toBeNull();
 });

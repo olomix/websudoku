@@ -62,3 +62,16 @@ export async function copyText(text) {
     return false;
   }
 }
+
+/**
+ * Read text from the clipboard. Must run inside the click handler. Chrome
+ * asks for permission once; Safari and Firefox ask on each read.
+ * @returns {Promise<string | null>} null when reading is refused or fails
+ */
+export async function readText() {
+  try {
+    return await navigator.clipboard.readText();
+  } catch {
+    return null;
+  }
+}
