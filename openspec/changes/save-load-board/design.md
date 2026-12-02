@@ -29,7 +29,8 @@
 
 - A link that opens a board (`?id=…#s=…`); the string is URL-safe so it
   can come later.
-- Keyboard shortcuts for Save and Load (TODO "Full keyboard control").
+- Keyboard shortcuts for Save, Load and their dialog buttons; they are
+  added to the TODO "Full keyboard control" list (task 4.7).
 - Export or import of the whole list as one file.
 - Protection against a deliberately forged string: the check catches
   damage, not intent, and a loaded game can never give a best time anyway.
@@ -94,8 +95,12 @@ value always decodes with notes 0, as `Game` keeps it.
 ### D4. Load = start a new game through `restore`
 
 ```
+submit --> playerRequest ticket (a pending Go or level pick is superseded)
+     |
 decodeBoard --fail--> message (format/version/check), keep game
      | ok
+progress question (D5) --Back--> keep game
+     | Replace or no question
 getPuzzle(id) --null--> "Puzzle not found", keep game
      | puzzle (network error: LOAD_ERROR, keep game)
 Game.restore({ puzzleId, values, candidates, elapsedMs: 0,
@@ -109,7 +114,10 @@ start(p, saved, { loaded: true }) --> force-save ws:v1:game, ?id=,
 ```
 
 - Runs through `playerRequest`, like Go, so a newer player request wins
-  and a pending start-up cannot overwrite it.
+  and a pending start-up cannot overwrite it. As in `openById`, the ticket
+  is taken on submit, before decoding, so even a rejected string supersedes
+  an earlier pending Go and its message is not replaced by that Go's
+  board.
 - `start` gets a `loaded` option: a restored game is normally not written
   back (it would echo to other tabs), but a loaded one is new, so it is
   saved with `force`, and selection and Check marks are cleared.
