@@ -154,6 +154,11 @@ start(p, saved, { loaded: true }) --> force-save ws:v1:game, ?id=,
   current board?" with **Replace** and
   **Back** (back reopens the Load dialog).
 - Messages after a load go to the existing message line.
+- A dialog belongs to the board it was opened for: every new game (Go, a
+  level, a take-over, a load) closes any open dialog, so Save, Copy as
+  text and Replace can never act on a board that replaced the one the
+  player saw. A question closed this way counts as Back, and Back reopens
+  Save only while the same game is shown.
 - No game yet (start-up still loading, or a start that failed): Save and
   Copy as text are disabled; Load works. The auto-save `ws:v1:game` can
   still hold the player's game then, and the load force-saves over it, so

@@ -312,6 +312,9 @@ function start(p, saved, { auto = false } = {}) {
  *   fromSave: restored games arrive paused and resume on a visible page
  */
 function show(next, o) {
+  // A dialog belongs to the board it was opened for (Save would store, or
+  // Copy as text copy, the new board instead), so a new game closes it.
+  dialogs.close();
   game = next;
   if (o.fromSave && document.visibilityState === "visible") game.resume("hidden");
   if (!o.fromSave && document.visibilityState === "hidden") game.pause("hidden");
@@ -444,7 +447,6 @@ function loadBoard(text, fromText) {
       say(`This board does not match puzzle #${b.puzzleId}. Your current game is kept.`);
       return;
     }
-    dialogs.close();
     show(loaded, { fromSave: true, write: true, force: true });
     if (game.status === "solved") complete();
   });
@@ -575,7 +577,6 @@ async function adoptSaved() {
     return;
   }
   storage.markRead(saved.rev);
-  dialogs.close();
   start(p, saved);
 }
 

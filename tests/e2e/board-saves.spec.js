@@ -118,6 +118,26 @@ test.describe("save", () => {
     expect(await savesOf(page)).toEqual([old]);
   });
 
+  test("a new game from a pending Go closes Save and its question", async ({ page }) => {
+    await open(page, P.id);
+    await saveAs(page, "lunch");
+    const [old] = await savesOf(page);
+    await type(page, firstEmpty(P), 8);
+    await page.route("**/puzzles/level-2-*.json", async (r) => {
+      await new Promise((res) => setTimeout(res, 1500));
+      await r.continue().catch(() => {});
+    });
+    await page.fill(".goto input", "200001");
+    await page.press(".goto input", "Enter");
+    await saveAs(page, "lunch");
+    await expect(page.locator("dialog#replace-save")).toBeVisible();
+    await expect(page.locator(".info .id")).toHaveText("#200001");
+    await expect(page.locator("dialog#replace-save")).toHaveCount(0);
+    await page.waitForTimeout(300);
+    await expect(page.locator("dialog#save-dialog")).toHaveCount(0);
+    expect(await savesOf(page)).toEqual([old]);
+  });
+
   test("Replace stores the new board under the name", async ({ page }) => {
     await open(page, P.id);
     await saveAs(page, "lunch");
