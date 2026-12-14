@@ -126,6 +126,16 @@ nothing. With no checkpoint the list is hidden.
 
 Both are inside `#keypad`, so a solved puzzle hides them with the rest.
 
+### D6. The question before a load
+
+`loadNeedsQuestion()` looks only at the board on screen, so after a
+rollback to the givens a load would drop checkpoints with the player's
+moves and ask nothing. It also asks when the unsolved game on screen has a
+checkpoint that is not the empty board, that is, whose string differs from
+`encodeBoard` of the givens with no notes. The rules for a tab with no game
+and for a stale tab ask for every unsolved auto-save already and stay.
+New puzzle and Go never ask and stay that way.
+
 ## Risks / Trade-offs
 
 - [The oldest checkpoint goes first, and it is often the one before the
@@ -136,4 +146,5 @@ Both are inside `#keypad`, so a solved puzzle hides them with the rest.
 - [Two tabs make a checkpoint at the same moment and one is lost] → the
   same race exists for every move between tabs. Accepted.
 - [Changing the `Move` shape touches all undo code] → history is never
-  saved, so there is no old data; the existing undo tests cover it.
+  saved, so there is no old data; the existing undo tests cover it, with
+  only their four assertions on the returned cell changed to a list.

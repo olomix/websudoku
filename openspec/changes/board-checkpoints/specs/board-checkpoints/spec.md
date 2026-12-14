@@ -122,13 +122,15 @@ and keep the other marks. They SHALL NOT solve the puzzle.
 
 #### Scenario: A clean solve after a rollback
 
-- **GIVEN** a puzzle never solved on this device, a rollback and no Check
+- **GIVEN** a puzzle never solved on this device, a game not started by a
+  load, a rollback and no Check
 - **WHEN** the player solves the puzzle
 - **THEN** the label is "clean"
 
 #### Scenario: A rollback does not clear a Check
 
-- **GIVEN** a checkpoint, and after it a Check that found a mistake
+- **GIVEN** a puzzle never solved on this device, a checkpoint, and after
+  it a Check that found a mistake
 - **WHEN** the player rolls back and then solves the puzzle
 - **THEN** the label is "assisted"
 

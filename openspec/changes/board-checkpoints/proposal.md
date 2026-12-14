@@ -36,17 +36,21 @@ back to it with one click, without leaving the game.
 
 ### Modified Capabilities
 
-None. `cell-input` (undo per press), `game-completion` (no keypad on a
-solved puzzle, Play again) and `board-saves` (a load starts a new game)
-keep their rules; `board-checkpoints` says what they mean for checkpoints.
+- `board-saves`: "Confirm before a load replaces progress" also asks when
+  only a checkpoint, and not the board on screen, holds the player's moves,
+  because a load drops the checkpoints.
+
+`cell-input` (undo per press) and `game-completion` (no keypad on a solved
+puzzle, Play again) keep their rules; `board-checkpoints` says what they
+mean for checkpoints.
 
 ## Impact
 
 - `web/js/core/game.js`: checkpoints in the game and its saved form; an
   undo step can change many cells.
 - `web/js/ui/keypad.js`, `web/css/base.css`: the button and the list.
-- `web/js/main.js`: make and roll back, Check marks, and taking over
-  checkpoints another tab made.
+- `web/js/main.js`: make and roll back, Check marks, taking over
+  checkpoints another tab made, and the question before a load.
 - `web/js/core/board-string.js` is reused as it is.
 - Feature 001 documents: `data-model.md`, `contracts/storage.md`,
   `contracts/ui.md`; `TODO.md` (keyboard list).
