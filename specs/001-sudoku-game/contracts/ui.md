@@ -30,8 +30,10 @@ Key matching uses the physical key (`code`), so it works on any layout.
 | Cmd/Ctrl + Shift + Z, Ctrl + Y | Redo |
 | `P` | Pause / resume |
 
-A click or tap on a cell takes keyboard focus away from any focused field
-or button, so the next key goes to the board. A digit key without a
+A click or tap on a cell or a keypad button takes keyboard focus away from
+any focused field or button, so the next key goes to the board. In an iframe
+it also takes the focus from the outer page (see
+`openspec/specs/cell-input/spec.md`). A digit key without a
 physical key code (on-screen keyboards) is read from its character.
 
 Digit entry rules:

@@ -24,6 +24,16 @@ const ARROWS = /** @type {Record<string, [number, number]>} */ ({
 });
 
 /**
+ * Make the next key go to the game. A canceled `pointerdown` leaves the
+ * focus in a field of the game or, in an iframe, in the outer page.
+ */
+export function focusPage() {
+  const focused = document.activeElement;
+  if (focused instanceof HTMLElement && focused !== document.body) focused.blur();
+  window.focus();
+}
+
+/**
  * @param {InputActions} act
  * @param {() => boolean} [enabled] false while a dialog is open
  */

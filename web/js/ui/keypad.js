@@ -5,6 +5,7 @@
  */
 
 import { formatTime } from "../core/timer.js";
+import { focusPage } from "./input.js";
 
 /**
  * @param {HTMLElement} root
@@ -24,7 +25,10 @@ export function createKeypad(root, act) {
     b.className = cls;
     b.textContent = label;
     // Keep keyboard focus on the page so digits keep working after a tap.
-    b.addEventListener("pointerdown", (e) => e.preventDefault());
+    b.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      focusPage();
+    });
     b.addEventListener("click", fn);
     return b;
   };

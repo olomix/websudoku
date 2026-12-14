@@ -4,6 +4,7 @@
  * theme can draw box lines and the dark theme box gaps from one DOM.
  */
 import { BOXES, arePeers, colOf, rowOf } from "../core/grid.js";
+import { focusPage } from "./input.js";
 
 /**
  * @typedef {object} BoardView
@@ -43,11 +44,9 @@ export function createBoard(root, onSelect) {
   root.addEventListener("pointerdown", (e) => {
     const target = /** @type {HTMLElement} */ (e.target).closest(".cell");
     if (target instanceof HTMLElement && target.dataset.i) {
-      // preventDefault stops text selection but also keeps focus where it
-      // was, so a focused field or button would still get the next key.
+      // Stops text selection, but also keeps the focus where it was.
       e.preventDefault();
-      const focused = document.activeElement;
-      if (focused instanceof HTMLElement && focused !== document.body) focused.blur();
+      focusPage();
       onSelect(Number(target.dataset.i));
     }
   });
