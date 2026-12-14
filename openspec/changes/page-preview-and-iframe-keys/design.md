@@ -15,7 +15,7 @@
 **Goals:**
 
 - Previews and icons from static files, with no runtime code.
-- The same keyboard behavior on the normal page as before.
+- On the normal page, no change but the one for the keypad in the proposal.
 
 **Non-Goals:**
 
@@ -25,10 +25,17 @@
 
 ## Decisions
 
-### D1. `window.focus()` next to the existing `preventDefault()`
+### D1. One helper moves the focus to the page
 
-Both `pointerdown` handlers call `window.focus()`. On the normal page the
-window already has focus, so the call changes nothing.
+Both `pointerdown` handlers keep `preventDefault()` and call one helper in
+`input.js`, next to the keyboard handling it serves. The helper blurs the
+focused element, as the board does today, and calls `window.focus()`. Both
+parts are needed: `window.focus()` alone leaves a focused field in the game
+in place, and that field would still take the next key.
+
+On the normal page the window already has focus, so there only the blur has
+an effect, and it is new only for the keypad. A keypad button used with the
+keyboard gets no `pointerdown` and keeps its focus.
 
 Tried in Chromium and WebKit, mouse and touch, in a cross-site sandboxed
 iframe. Alternative: remove `preventDefault()` from the board. It fails with
@@ -75,9 +82,17 @@ board's look.
 
 - Unit (`tests/unit/page-preview.test.js`): reads `index.html`, the catalog
   index and the PNG headers. No browser is needed.
-- E2E (`tests/e2e/iframe.spec.js`), all four projects: a parent page at
-  `http://127.0.0.1:8080`, answered by a Playwright route, holds a sandboxed
-  iframe of `http://localhost:8080`. The two hosts are different sites.
+- E2E (`tests/e2e/iframe.spec.js`), all four projects: the test starts a
+  small HTTP server on `127.0.0.1` with a free port. Its page has a button
+  that takes the focus, and an iframe of `http://localhost:8080` with
+  `sandbox="allow-scripts allow-same-origin allow-forms"`, like a catalog.
+  The two hosts are different sites. Every test waits until the puzzle has
+  started in the frame before it presses anything.
+
+  The parent must come from a real server: Chromium's Local Network Access
+  check blocks the frame when a Playwright route answers the parent page.
+  Without `allow-same-origin` the game cannot load its modules from
+  `tools/serve.js`, which sends no CORS header.
 
 ## Risks / Trade-offs
 

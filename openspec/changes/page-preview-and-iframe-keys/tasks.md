@@ -1,9 +1,10 @@
 # Tasks
 
-## 1. Keyboard in an iframe
+## 1. Keyboard focus
 
-- [ ] 1.1 Add `tests/e2e/iframe.spec.js` per design D5 for the three `cell-input` scenarios, with taps on the mobile projects; verify the two key scenarios fail on the current code in all four projects
-- [ ] 1.2 Call `window.focus()` in the `pointerdown` handlers of `web/js/ui/board.js` and `web/js/ui/keypad.js` per design D1, with a short comment on the reason; verify 1.1 passes in all four projects and `npm run typecheck` is clean
+- [ ] 1.1 Add `tests/e2e/iframe.spec.js` per design D5 for the `cell-input` scenarios, with taps on the mobile projects; the field scenario and the selection scenario run on the normal page; verify that the game loads in the frame and that the two iframe scenarios and the field scenario fail on the current code in all four projects, at the key and not at the load
+- [ ] 1.2 Add the focus helper to `web/js/ui/input.js` per design D1, with a short comment on the reason, and use it in the `pointerdown` handlers of `web/js/ui/board.js` (in place of its own blur) and `web/js/ui/keypad.js`; verify 1.1 passes in all four projects and `npm run typecheck` is clean
+- [ ] 1.3 Extend the focus paragraph in the Keyboard section of `specs/001-sudoku-game/contracts/ui.md` to keypad presses and the iframe, with a pointer to `openspec/specs/cell-input/spec.md`; verify no text there still limits the rule to cells
 
 ## 2. Images
 
@@ -13,7 +14,7 @@
 
 ## 3. Page head
 
-- [ ] 3.1 Add `tests/unit/page-preview.test.js` for the `page-preview` scenarios: name and description are equal in all places, the description is true for the catalog index, `og:image` is an absolute HTTPS address whose file is in `web/` with the stated size, every icon file exists with its stated size, the touch icon is opaque, and there is no `og:url` and no canonical link; verify it fails on the current page
+- [ ] 3.1 Add `tests/unit/page-preview.test.js` for the `page-preview` scenarios: name and description are equal in all places, the description is true for the catalog index, `og:image` is an HTTPS address on the domain of the game's address in `README.md`, its file is in `web/` with the stated size, `og:image:alt` is not empty, `twitter:card` is `summary_large_image`, every icon file exists with its stated size, the touch icon is opaque, and there is no `og:url` and no canonical link; verify it fails on the current page
 - [ ] 3.2 Add the tags and icon links to `web/index.html` per design D2 and D3; verify 3.1 passes
 
 ## 4. Integration check

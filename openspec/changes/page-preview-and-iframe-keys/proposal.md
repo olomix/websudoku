@@ -18,7 +18,10 @@ in Chromium and WebKit, 2026-12-14).
   and apps that share it would send a friend to another puzzle.
 - Keys work after a press on a cell or a keypad button when another site
   shows the game in an iframe.
-- Unchanged: the game screen and play on the normal page.
+- A press on the keypad takes the focus out of a field or button, as a press
+  on a cell already does. Today a key typed after it can land in the
+  "Puzzle #" field, also on the normal page.
+- Unchanged: the look of the game screen.
 
 Out of scope: a preview per puzzle (the site is static), the layout in
 small frames, and the clipboard in iframes, where the existing "Copy this
@@ -40,6 +43,8 @@ text" dialog already helps.
 
 - `web/index.html` (head only); new `web/og.png`, `web/favicon.svg`,
   `web/favicon-32.png`, `web/apple-touch-icon.png`.
-- `web/js/ui/board.js`, `web/js/ui/keypad.js`: the pointer handlers.
+- `web/js/ui/input.js`, `web/js/ui/board.js`, `web/js/ui/keypad.js`: where
+  the focus goes after a press.
 - `tools/`: a script that draws the PNG files; `README.md` documents it.
+- `specs/001-sudoku-game/contracts/ui.md`: the focus rule.
 - New unit and e2e tests. No new dependency.
