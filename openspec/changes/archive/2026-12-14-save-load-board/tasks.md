@@ -31,7 +31,7 @@
 ## 5. Integration check
 
 - [x] 5.1 Run the full check as CI does (`npm run typecheck`, `npm test`, `npm run test:catalog`, `CI=1 npx playwright test`), run the visual tests on macOS without updating baselines, and run `openspec validate save-load-board --strict`; verify all pass
-- [ ] 5.2 Try Save, Copy as text, Paste from clipboard and Load by hand in real Chrome and Safari, including the clipboard permission prompts; verify both browsers load a string copied in the other
+- [x] 5.2 Try Save, Copy as text, Paste from clipboard and Load by hand in real Chrome and Safari, including the clipboard permission prompts; verify both browsers load a string copied in the other
 
 ## Workflow follow-up
 
