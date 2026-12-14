@@ -39,7 +39,7 @@ Validation (offline tool and catalog test):
 | `elapsedMs` | integer ≥ 0 | Active time only |
 | `status` | enum | `playing`, `paused`, `solved` |
 | `pauseReason` | enum or null | `user` (Pause button) or `hidden` (page hidden); null unless `paused`; saved, and a restored game keeps `user` only when it was saved paused with reason `user`, else gets `hidden` |
-| `assisted` | boolean | True once a check found at least one mistake |
+| `assisted` | boolean | True once a check found at least one mistake, or when the game was started by loading a board (OpenSpec capability `board-saves`, `openspec/specs/board-saves/spec.md`) |
 | `history` | Move[] | Undo stack; not saved (FR-030) |
 | `future` | Move[] | Redo stack; cleared by any new move |
 

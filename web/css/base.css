@@ -199,3 +199,24 @@ dialog textarea {
 dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 10px 0; }
 dialog dt { color: var(--muted); }
 dialog dd { margin: 0; font-variant-numeric: tabular-nums; }
+dialog h3 { margin: 14px 0 6px; font-size: 14px; color: var(--muted); font-weight: 600; }
+/* 16px stops iOS Safari from zooming on focus. */
+dialog input[type="text"] {
+  width: 100%; box-sizing: border-box; font-size: 16px; padding: 6px 8px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--page-bg); color: var(--text);
+}
+dialog #board-text { font-family: ui-monospace, Menlo, monospace; font-size: 16px; }
+dialog .field { display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
+dialog .error { color: var(--bad); }
+dialog .muted { color: var(--muted); font-size: 13px; }
+dialog .row-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+dialog .saves { list-style: none; margin: 0; padding: 0; max-height: 40vh; overflow-y: auto; }
+dialog .saves li {
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center;
+  padding: 6px 0; border-bottom: 1px solid var(--line);
+}
+dialog .saves li:last-child { border-bottom: 0; }
+dialog .save-name { font-weight: 600; overflow-wrap: anywhere; }
+dialog .save-info { grid-column: 1; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+dialog .save-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 6px; }
+dialog .save-actions .btn { padding: 4px 10px; }

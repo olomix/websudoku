@@ -3,6 +3,7 @@
  * Versioned, failure-safe device storage (contracts/storage.md).
  * A value that does not parse or has an unknown version is deleted.
  */
+import { decodeBoard } from "./core/board-string.js";
 
 export const VERSION = 1;
 export const KEYS = /** @type {const} */ ({
@@ -10,6 +11,7 @@ export const KEYS = /** @type {const} */ ({
   best: "ws:v1:best",
   settings: "ws:v1:settings",
   solved: "ws:v1:solved",
+  saves: "ws:v1:saves",
 });
 
 /** @returns {Storage | null} */
@@ -197,3 +199,57 @@ export function recordSolved(r) {
  * @param {number} puzzleId
  */
 export const hasSolved = (puzzleId) => getSolved(puzzleId) !== null || getBest(puzzleId) !== null;
+
+/**
+ * @typedef {{ name: string, board: string, savedAt: string }} SavedBoard
+ */
+
+export const MAX_SAVE_NAME = 40;
+
+/**
+ * The name a save is stored under: trimmed, at most 40 characters.
+ * @param {unknown} name
+ */
+export const saveName = (name) => String(name ?? "").trim().slice(0, MAX_SAVE_NAME);
+
+/**
+ * Named boards on this device, newest first (board-saves spec). An entry
+ * whose board string no longer decodes is dropped.
+ * @returns {SavedBoard[]}
+ */
+export function listSaves() {
+  const saves = read(KEYS.saves)?.saves;
+  if (!Array.isArray(saves)) return [];
+  return saves.filter((e) => e && typeof e.name === "string" && e.name !== "" &&
+    typeof e.savedAt === "string" && decodeBoard(e.board).ok);
+}
+
+/** @param {unknown} name @returns {SavedBoard | null} */
+export function findSave(name) {
+  const n = saveName(name);
+  return listSaves().find((e) => e.name === n) ?? null;
+}
+
+/**
+ * Store a board string under a name; a save with that name is replaced and
+ * moves to the top.
+ * @param {unknown} name
+ * @param {string} board
+ * @param {Date} [now]
+ * @returns {boolean} false for an empty name or a failed write
+ */
+export function putSave(name, board, now = new Date()) {
+  const n = saveName(name);
+  if (!n) return false;
+  const rest = listSaves().filter((e) => e.name !== n);
+  return write(KEYS.saves, { saves: [{ name: n, board, savedAt: now.toISOString() }, ...rest] });
+}
+
+/**
+ * @param {unknown} name
+ * @returns {boolean} false when the write failed
+ */
+export function deleteSave(name) {
+  const n = saveName(name);
+  return write(KEYS.saves, { saves: listSaves().filter((e) => e.name !== n) });
+}

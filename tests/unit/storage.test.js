@@ -158,3 +158,66 @@ describe("solved list", () => {
     expect(getSolved(1)).toBeNull();
   });
 });
+
+describe("saved boards", () => {
+  let ls;
+  beforeEach(() => {
+    ls = new MemoryStorage();
+    globalThis.localStorage = ls;
+  });
+
+  const empty = { values: new Array(81).fill(0), candidates: new Array(81).fill(0) };
+  const boardOf = async (puzzleId) =>
+    (await import("../../web/js/core/board-string.js")).encodeBoard({ puzzleId, ...empty });
+  const t = (n) => new Date(Date.UTC(2026, 11, 1, 10, n));
+
+  it("lists saves newest first, and a replaced name moves to the top", async () => {
+    const { listSaves, putSave } = await import("../../web/js/storage.js");
+    expect(listSaves()).toEqual([]);
+    expect(putSave("a", await boardOf(100001), t(1))).toBe(true);
+    expect(putSave("b", await boardOf(200002), t(2))).toBe(true);
+    expect(listSaves().map((e) => e.name)).toEqual(["b", "a"]);
+    expect(putSave("a", await boardOf(300003), t(3))).toBe(true);
+    const list = listSaves();
+    expect(list.map((e) => e.name)).toEqual(["a", "b"]);
+    expect(list[0]).toEqual({ name: "a", board: await boardOf(300003), savedAt: t(3).toISOString() });
+  });
+
+  it("finds and deletes by the trimmed name", async () => {
+    const { deleteSave, findSave, listSaves, putSave } = await import("../../web/js/storage.js");
+    putSave("  lunch ", await boardOf(100001));
+    expect(findSave("lunch")?.name).toBe("lunch");
+    expect(findSave(" lunch")?.name).toBe("lunch");
+    expect(deleteSave("lunch ")).toBe(true);
+    expect(findSave("lunch")).toBeNull();
+    expect(listSaves()).toEqual([]);
+  });
+
+  it("limits names to 40 characters and refuses a blank name", async () => {
+    const { listSaves, putSave } = await import("../../web/js/storage.js");
+    expect(putSave("x".repeat(50), await boardOf(100001))).toBe(true);
+    expect(listSaves()[0].name).toBe("x".repeat(40));
+    expect(putSave("   ", await boardOf(100001))).toBe(false);
+    expect(listSaves()).toHaveLength(1);
+  });
+
+  it("drops an entry whose board does not decode and deletes a corrupt key", async () => {
+    const { listSaves } = await import("../../web/js/storage.js");
+    const good = { name: "ok", board: await boardOf(100001), savedAt: t(1).toISOString() };
+    ls.setItem(KEYS.saves, JSON.stringify({ v: 1, saves: [
+      { name: "bad", board: "ws1.nope", savedAt: t(2).toISOString() }, good, null] }));
+    expect(listSaves()).toEqual([good]);
+    ls.setItem(KEYS.saves, "{broken");
+    expect(listSaves()).toEqual([]);
+    expect(ls.getItem(KEYS.saves)).toBeNull();
+  });
+
+  it("returns false when the write fails", async () => {
+    const { deleteSave, listSaves, putSave } = await import("../../web/js/storage.js");
+    putSave("keep", await boardOf(100001));
+    ls.fail = true;
+    expect(putSave("new", await boardOf(200002))).toBe(false);
+    expect(deleteSave("keep")).toBe(false);
+    expect(listSaves().map((e) => e.name)).toEqual(["keep"]);
+  });
+});

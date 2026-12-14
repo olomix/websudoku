@@ -48,8 +48,11 @@ Digit entry rules:
 - Input modes, including "Notes: auto", are owned by the OpenSpec capability
   `cell-input` (`openspec/specs/cell-input/spec.md`); the digit entry rules below cover off and on.
 - Header: level selector (Easy, Moderate, Hard, Evil), "Puzzle #" field with
-  Go, puzzle ID and level label, timer, Pause, Check, Copy link, theme
-  switch (Auto / Light / Dark), conflict-highlight switch.
+  Go, puzzle ID and level label, timer, Pause, Check, Copy link, Save,
+  Load, theme switch (Auto / Light / Dark), conflict-highlight switch.
+- Save (a named save on this device, or Copy as text) and Load (from the
+  list of saves or from a board string) are owned by the OpenSpec capability
+  `board-saves` (`openspec/specs/board-saves/spec.md`).
 
 ## Check
 

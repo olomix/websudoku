@@ -2,10 +2,11 @@
 /**
  * Start-up and wiring: address → puzzle → game → views.
  */
+import { decodeBoard, encodeBoard } from "./core/board-string.js";
 import { getPuzzle, parseId, randomId } from "./core/catalog.js";
 import { Game } from "./core/game.js";
 import { colOf, parseGrid, rowOf } from "./core/grid.js";
-import { buildResult, copyText, puzzleLink, shareText } from "./core/share.js";
+import { buildResult, copyText, puzzleLink, readText, shareText } from "./core/share.js";
 import { solve } from "./core/solver.js";
 import { formatTime } from "./core/timer.js";
 import * as storage from "./storage.js";
@@ -49,6 +50,8 @@ const header = createHeader($("header"), {
   togglePause,
   check,
   copyLink,
+  save: () => openSave(),
+  load: () => openLoad(),
   theme: (t) => {
     settings.theme = t;
     applyTheme();
@@ -279,6 +282,13 @@ function copyLink() {
   void copy(puzzleLink(game.puzzleId), "Link copied.");
 }
 
+/** @param {{ id: number, level: 1|2|3|4, givens: string }} p */
+function puzzleOf(p) {
+  const givens = parseGrid(p.givens);
+  const solution = /** @type {number[]} */ (solve(givens));
+  return { puzzleId: p.id, level: p.level, givens, solution };
+}
+
 /**
  * @param {{ id: number, level: 1|2|3|4, givens: string }} p
  * @param {any} [saved] a saved game to restore when it matches
@@ -287,20 +297,159 @@ function copyLink() {
  */
 function start(p, saved, { auto = false } = {}) {
   const keep = saved && game?.puzzleId === p.id ? selected : null;
-  const givens = parseGrid(p.givens);
-  const solution = /** @type {number[]} */ (solve(givens));
-  const puzzle = { puzzleId: p.id, level: p.level, givens, solution };
+  const puzzle = puzzleOf(p);
   const restored = saved ? Game.restore(saved, puzzle) : null;
-  game = restored ?? new Game(puzzle);
-  if (restored && document.visibilityState === "visible") game.resume("hidden");
-  if (!restored && document.visibilityState === "hidden") game.pause("hidden");
-  selected = keep;
+  // Writing back a restored game would echo it to other tabs as a change.
+  show(restored ?? new Game(puzzle), {
+    fromSave: Boolean(restored), selected: keep, write: !restored, force: !auto,
+  });
+}
+
+/**
+ * Put a game on screen.
+ * @param {Game} next
+ * @param {{ fromSave: boolean, selected?: number | null, write: boolean, force: boolean }} o
+ *   fromSave: restored games arrive paused and resume on a visible page
+ */
+function show(next, o) {
+  // A dialog belongs to the board it was opened for (Save would store, or
+  // Copy as text copy, the new board instead), so a new game closes it.
+  dialogs.closeBoardDialog();
+  game = next;
+  if (o.fromSave && document.visibilityState === "visible") game.resume("hidden");
+  if (!o.fromSave && document.visibilityState === "hidden") game.pause("hidden");
+  selected = o.selected ?? null;
   wrong = new Set();
   say(game.status === "solved" ? `Solved in ${formatTime(game.elapsedMs)}.` : "");
-  setAddress(p.id);
-  // Writing back a restored game would echo it to other tabs as a change.
-  if (!restored) storage.saveGame(game, { force: !auto });
+  setAddress(game.puzzleId);
+  if (o.write) storage.saveGame(game, { force: o.force });
   render();
+}
+
+const SAVE_FAILED = "The board could not be saved on this device. Copy as text still works.";
+
+/**
+ * @param {string} [name]
+ * @param {string} [error]
+ */
+function openSave(name = "", error = "") {
+  if (!game) return;
+  dialogs.showSave({ name, error, onSave: saveAs, onCopy: copyBoard });
+}
+
+/** @param {string} name */
+function saveAs(name) {
+  const n = storage.saveName(name);
+  if (!n) return;
+  // A take-over of another tab's game also closes the question; Back must
+  // not reopen Save over a board the player did not choose to save.
+  const shown = game;
+  if (storage.findSave(n)) {
+    dialogs.askReplaceSave(n, () => storeSave(n), () => { if (game === shown) openSave(n); });
+  } else {
+    storeSave(n);
+  }
+}
+
+/** @param {string} name trimmed */
+function storeSave(name) {
+  if (storage.putSave(name, encodeBoard(game))) say(`Saved as ${name}.`);
+  else openSave(name, SAVE_FAILED);
+}
+
+function copyBoard() {
+  if (game) void copy(encodeBoard(game), "Board copied as text.", () => openSave());
+}
+
+/** @param {string} [text] board text to show in the field */
+function openLoad(text = "") {
+  const saves = storage.listSaves().flatMap((s) => {
+    // A decodable string can still name position 0, which is no puzzle.
+    const id = parseId(s.board.split(".")[1]);
+    return id ? [{ name: s.name, puzzleId: id.id, level: id.level, savedAt: s.savedAt }] : [];
+  });
+  dialogs.showLoad({
+    saves,
+    text,
+    onLoadSave: (name) => {
+      const s = storage.findSave(name);
+      if (s) void loadBoard(s.board, false);
+    },
+    onDelete: (name) => {
+      if (!storage.deleteSave(name)) say("The saved board could not be deleted.");
+      openLoad();
+    },
+    onLoadText: (t) => void loadBoard(t, true),
+    readClipboard: readText,
+  });
+}
+
+/**
+ * A load would replace progress the player may want: an unsolved board on
+ * screen with moves, or, when the screen does not show the auto-save (no
+ * game yet, or another tab saved a newer one), an unsolved auto-save. The
+ * auto-save holds no givens, so it is not checked for moves (design D5).
+ */
+function loadNeedsQuestion() {
+  if (game && game.status !== "solved" && game.values.some((v, i) =>
+    (v !== 0 && !game.isGiven(i)) || game.candidates[i] !== 0)) return true;
+  if (!game || storage.isStale()) {
+    const saved = storage.peekGame();
+    return Boolean(saved) && saved.status !== "solved";
+  }
+  return false;
+}
+
+const BAD_BOARD = "This text is not a valid board. Your current game is kept.";
+const NEWER_BOARD = "This board was saved by a newer version of the game. Your current game is kept.";
+
+/**
+ * Start a new game with the cells of a board string (design D4). The
+ * request ticket is taken before decoding, as for Go, so even a refused
+ * string supersedes an earlier request that is still loading.
+ * @param {string} text
+ * @param {boolean} fromText reopen the dialog with this text on Back
+ */
+function loadBoard(text, fromText) {
+  return playerRequest(async (mine) => {
+    const b = decodeBoard(text);
+    if (!b.ok) {
+      say(b.reason === "version" ? NEWER_BOARD : BAD_BOARD);
+      return;
+    }
+    if (loadNeedsQuestion() && !(await dialogs.askReplaceBoard())) {
+      if (mine === request) openLoad(fromText ? text.trim() : "");
+      return;
+    }
+    if (mine !== request) return;
+    let p = null;
+    try {
+      p = await getPuzzle(b.puzzleId);
+    } catch (e) {
+      console.error(e);
+      if (mine === request) say(LOAD_ERROR);
+      return;
+    }
+    if (mine !== request) return;
+    if (!p) {
+      say(`Puzzle #${b.puzzleId} was not found. Your current game is kept.`);
+      return;
+    }
+    const puzzle = puzzleOf(p);
+    // restore() leaves a full correct board solved only when told so, and
+    // complete() never sets it: pass "solved" or the board stays editable.
+    const solved = b.values.every((v, i) => v === puzzle.solution[i]);
+    const loaded = Game.restore({
+      puzzleId: b.puzzleId, values: b.values, candidates: b.candidates, elapsedMs: 0,
+      status: solved ? "solved" : "playing", pauseReason: null, assisted: true,
+    }, puzzle);
+    if (!loaded) {
+      say(`This board does not match puzzle #${b.puzzleId}. Your current game is kept.`);
+      return;
+    }
+    show(loaded, { fromSave: true, write: true, force: true });
+    if (game.status === "solved") complete();
+  });
 }
 
 /** @param {number} id */
@@ -428,7 +577,6 @@ async function adoptSaved() {
     return;
   }
   storage.markRead(saved.rev);
-  dialogs.close();
   start(p, saved);
 }
 
@@ -517,7 +665,14 @@ const START_ERROR = "The game could not start. Check the connection and reload t
  * Start-up again (address first, then the save) after a player request
  * during start-up started nothing.
  */
-function startFallback() {
+async function startFallback() {
+  // Another tab saved a newer game while this request ran (a load question
+  // can stay open as long as the player likes): take it over. Booting would
+  // read it as current and force the address puzzle over it.
+  if (storage.isStale()) {
+    await adoptSaved();
+    if (game || storage.isStale()) return;
+  }
   const mine = ++request;
   return boot(mine).catch((e) => {
     console.error(e);

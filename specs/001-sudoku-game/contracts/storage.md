@@ -71,3 +71,16 @@ The last result per solved puzzle. A puzzle counts as already solved when it
 is here or has a `ws:v1:best` entry; the next solve is then a `replay`.
 Owned by the OpenSpec capability `game-completion`
 (`openspec/specs/game-completion/spec.md`).
+
+## `ws:v1:saves`
+
+```json
+{ "v": 1, "saves": [ { "name": "before guess", "board": "ws1.300042.…", "savedAt": "2026-12-01T10:15:00Z" } ] }
+```
+
+Boards the player saved under a name, newest first. `board` is the board
+string (`ws1.<id>.<cells>.<check>`, puzzle number plus the value or notes of
+every cell). Names are trimmed and at most 40 characters; saving a name that
+exists replaces it and moves it to the top. An entry whose board string does
+not decode is dropped when the list is read. Owned by the OpenSpec
+capability `board-saves` (`openspec/specs/board-saves/spec.md`).

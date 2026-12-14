@@ -9,8 +9,10 @@ Every action must work from the keyboard, without a mouse or touch.
 
 - Add shortcuts for all actions that need a click today: level selection
   (Easy, Moderate, Hard, Evil), the "Puzzle #" field and Go, Check, Copy
-  link, Pause/Resume, the theme switch, "Show conflicts", and the buttons in
-  dialogs (Share result, New puzzle, Random puzzle, Close).
+  link, Save, Load, Pause/Resume, the theme switch, "Show conflicts", and
+  the buttons in dialogs (Share result, New puzzle, Random puzzle, Close;
+  in the Save and Load dialogs: Save, Copy as text, Replace, Back, Paste
+  from clipboard, Load and Delete on each saved board, Close).
 - Add navigation shortcuts: move between the board, the keypad and the
   header controls, and jump to the first empty cell or the next empty cell.
 - Show the key on every button and control (for example "Check (C)"), and in

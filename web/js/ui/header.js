@@ -12,6 +12,8 @@ import { LEVELS } from "../core/catalog.js";
  * @property {() => void} togglePause
  * @property {() => void} check
  * @property {() => void} copyLink
+ * @property {() => void} save
+ * @property {() => void} load
  * @property {(theme: "auto"|"light"|"dark") => void} theme
  * @property {(on: boolean) => void} highlightConflicts
  */
@@ -57,9 +59,14 @@ export function createHeader(root, act) {
   const pause = h("button", { type: "button", class: "btn", id: "pause" }, ["Pause"]);
   const check = h("button", { type: "button", class: "btn", id: "check" }, ["Check"]);
   const copy = h("button", { type: "button", class: "btn", id: "copy-link" }, ["Copy link"]);
+  // Save needs a board; it is enabled by the first render.
+  const save = h("button", { type: "button", class: "btn", id: "save", disabled: "" }, ["Save"]);
+  const load = h("button", { type: "button", class: "btn", id: "load" }, ["Load"]);
   pause.addEventListener("click", act.togglePause);
   check.addEventListener("click", act.check);
   copy.addEventListener("click", act.copyLink);
+  save.addEventListener("click", act.save);
+  load.addEventListener("click", act.load);
 
   const theme = /** @type {HTMLSelectElement} */ (h("select", { id: "theme" }, [
     h("option", { value: "auto" }, ["Auto"]),
@@ -73,7 +80,7 @@ export function createHeader(root, act) {
 
   root.replaceChildren(
     h("div", { class: "row" }, [h("h1", {}, ["Sudoku"]), levels, h("span", { class: "spacer" }), goto]),
-    h("div", { class: "row" }, [info, clock, h("span", { class: "spacer" }), pause, check, copy]),
+    h("div", { class: "row" }, [info, clock, h("span", { class: "spacer" }), pause, check, copy, save, load]),
     h("div", { class: "settings" }, [
       h("label", {}, ["Theme ", theme]),
       h("label", {}, [conflicts, "Show conflicts"]),
@@ -90,6 +97,7 @@ export function createHeader(root, act) {
     pause.textContent = v.status === "paused" ? "Resume" : "Pause";
     /** @type {HTMLButtonElement} */ (pause).disabled = v.status === "solved";
     /** @type {HTMLButtonElement} */ (check).disabled = v.status !== "playing";
+    /** @type {HTMLButtonElement} */ (save).disabled = false;
     theme.value = v.theme;
     conflicts.checked = v.highlightConflicts;
   }
