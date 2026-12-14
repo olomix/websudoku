@@ -125,7 +125,7 @@ A player closes or reloads the page and comes back to the same puzzle with the s
 **Acceptance Scenarios**:
 
 1. **Given** a puzzle in progress, **When** the page is reloaded, **Then** the same puzzle, digits, candidates and elapsed time are restored.
-2. **Given** a restored puzzle, **When** the player starts a new puzzle, **Then** the old progress is replaced.
+2. **Given** a restored puzzle, **When** the player starts a new puzzle, **Then** the old progress is replaced. *When the new puzzle comes from the address, the game asks first; this is owned by the OpenSpec capability `unfinished-game` (`openspec/specs/unfinished-game/spec.md`).*
 
 ---
 

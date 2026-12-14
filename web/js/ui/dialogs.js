@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * Modal dialogs: completion, puzzle not found, copy fallback, saving and
- * loading boards, and the questions before a replace.
+ * loading boards, and the questions before a game or save is replaced.
  */
 import { LEVELS } from "../core/catalog.js";
 import { formatTime } from "../core/timer.js";
@@ -226,6 +226,30 @@ export function askReplaceBoard() {
     ask("replace-board", "Replace the current board?",
       "Your current board will be replaced by the loaded one.", "Replace",
       () => resolve(true), () => resolve(false));
+  });
+}
+
+/**
+ * Asked at start-up before the puzzle of the address replaces an unfinished
+ * game (unfinished-game spec). Continue is the safe answer: every close
+ * without the other button counts as it.
+ * @param {{ puzzleId: number, level: 1|2|3|4, elapsedMs: number, checkpoints: boolean }} saved
+ * @param {{ id: number, level: 1|2|3|4 }} next the puzzle of the address
+ * @returns {Promise<boolean>} true to lose the unfinished game
+ */
+export function askUnfinished(saved, next) {
+  return new Promise((resolve) => {
+    let lose = false;
+    const d = open("unfinished", "Unfinished game", [
+      p(`You have an unfinished game: ${LEVELS[saved.level]} #${saved.puzzleId}, ${formatTime(saved.elapsedMs)}.`),
+      p(`If you open ${LEVELS[next.level]} #${next.id}, the unfinished game ${
+        saved.checkpoints ? "and its checkpoints are" : "is"} lost.`),
+    ], [
+      { label: `Lose it and open #${next.id}`, id: "lose", run: () => { lose = true; } },
+      { label: `Continue #${saved.puzzleId}`, id: "continue", primary: true },
+    ], () => resolve(lose));
+    // A dialog focuses its first button, and Enter would lose the game.
+    /** @type {HTMLElement} */ (d.querySelector("#continue")).focus();
   });
 }
 

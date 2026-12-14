@@ -36,6 +36,10 @@ absent. A failed write never stops the game.
   checkpoints (below).
   Starting a new puzzle on purpose writes regardless, and a newer save that
   arrives while the newest such request loads waits until it ends. The
+  address of another puzzle is not such a start: it replaces an unfinished
+  game only after a question, and other tabs' saves wait until it is
+  decided (OpenSpec capability `unfinished-game`,
+  `openspec/specs/unfinished-game/spec.md`). The
   automatic Easy puzzle on a first visit is not on purpose: it never
   overwrites a newer save.
 - A tab that cannot load the newer save stays out of date: it ignores

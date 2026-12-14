@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { cell, firstEmpty, open, puzzle, type } from "./helpers.js";
+import { cell, firstEmpty, open, openAndLose, puzzle, type } from "./helpers.js";
 
 const P = puzzle(100001);
 
@@ -26,10 +26,10 @@ test("opening / restores the saved game", async ({ page }) => {
   await expect(cell(page, a)).toHaveText("8");
 });
 
-test("another ID in the address replaces the saved game", async ({ page }) => {
+test("another ID in the address replaces the saved game after the question", async ({ page }) => {
   await open(page, P.id);
   await type(page, firstEmpty(P), 8);
-  await open(page, 100002);
+  await openAndLose(page, 100002);
   await expect(page.locator(".cell.user")).toHaveCount(0);
   await open(page, P.id);
   await expect(page.locator(".cell.user")).toHaveCount(0);
@@ -161,6 +161,7 @@ test("a failed Go during start-up still opens the puzzle in the address", async 
   await page.getByLabel("Puzzle number").fill("123");
   await page.getByRole("button", { name: "Go" }).click();
   await page.locator("dialog#not-found").getByRole("button", { name: "Close" }).click();
+  await page.click("dialog#unfinished #lose");
   await expect(page.locator(".info .id")).toHaveText("#300001");
   await expect(page).toHaveURL(/\?id=300001$/);
 });

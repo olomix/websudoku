@@ -8,7 +8,10 @@
 | `/?id=300042` | Puzzle 300042 (Hard #42) |
 | `/?id=<invalid>` | "Puzzle not found" message and a "random puzzle" action; no saved game is lost |
 | Saved game exists and `/` is opened | Saved game is restored |
-| Saved game exists and `/?id=X` with another ID | Puzzle X loads; saved game is replaced |
+| Saved game exists and `/?id=X` with another ID | When the saved game is unfinished: a question, "Continue" (default) or "Lose it and open". Else puzzle X loads and the saved game is replaced |
+
+The question is owned by the OpenSpec capability `unfinished-game`
+(`openspec/specs/unfinished-game/spec.md`).
 
 ## Keyboard
 

@@ -36,6 +36,13 @@ export async function open(page, id) {
   await expect(page.locator(".info .id")).toHaveText(id ? `#${id}` : /^#\d{6}$/);
 }
 
+/** Open a puzzle by its address and lose the unfinished game it asks about. */
+export async function openAndLose(page, id) {
+  await page.goto(`/?id=${id}`);
+  await page.click("dialog#unfinished #lose");
+  await expect(page.locator(".info .id")).toHaveText(`#${id}`);
+}
+
 /** Type `digit` into cell `i` with the keyboard. */
 export async function type(page, i, digit, { candidate = false } = {}) {
   await cell(page, i).click();
