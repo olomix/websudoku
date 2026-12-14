@@ -38,27 +38,38 @@
 ### D1. Decide in `boot()`, on the newest save
 
 When the address puzzle `p` is there and no game has started, `boot()`
-runs a loop instead of `start(p, null)`:
+runs this loop instead of `start(p, null)`:
 
 ```
 saved = peekGame()
-none, or of puzzle p ------------------> start(p, saved)   as today
-solved, unknown puzzle, not restorable,
-or no moves ---------------------------> open p
-else ask
-   Continue --> newest save: fetch its puzzle, markRead, start(its, it)
-   Lose it  --> the save changed since it was judged? judge again
-                else open p
+none ------------------------------------> start(p, null)
+of puzzle p -----------------------------> markRead, start(p, saved)
+judge saved (D2; may wait)
+the save changed while judging ----------> again
+not unfinished --------------------------> start(p, null)
+ask (waits)
+  Lose it: the save changed -------------> again
+           else -------------------------> start(p, null)
+  Continue: newest save, its puzzle (may wait)
+           it can be restored -----------> markRead, start(its, it)
+           gone or not restorable -------> again
 ```
 
-"Open p" also compares first: a save can arrive during the fetch of the
-saved puzzle. `start(p, null)` follows the comparison with no `await`
-between, so no save can come in between.
+Two rules hold for every step:
+
+- After **every** wait (judging, the answer, the Continue fetch),
+  `bootCurrent(mine)` is tested, and when it is false start-up returns and
+  starts nothing. After the answer the dialog is closed and the header
+  works again, so a level button pressed during the Continue fetch wins, as
+  everywhere else in `main.js`.
+- `start(p, null)`, which writes over the save, directly follows the test
+  that the save did not change, with no `await` between.
 
 "Changed" compares puzzle number, `status` solved or not, values, notes and
-checkpoint boards. It ignores time, pause state, `rev` and `savedAt`: a tab
-that is left saves itself when it is hidden, and the question must not come
-back for that.
+checkpoint boards. `sameBoard()` is not enough, because it ignores
+checkpoints. It ignores time, pause state, `rev` and `savedAt`: a tab that
+is left saves itself when it is hidden, and the question must not come back
+for that.
 
 - Alternative: use `performance` navigation type or a `sessionStorage` mark
   to treat reloads and woken tabs apart from links. Browsers report a
@@ -67,25 +78,35 @@ back for that.
 
 ### D2. Judging a save needs its puzzle
 
-`Game.restore(saved, puzzle)` needs the givens, so `boot()` fetches the
+`Game.restore(saved, puzzle)` needs the givens, so judging fetches the
 saved game's puzzle, only when the numbers differ and the save is unsolved.
 When this fetch fails, the save counts as unfinished: the question may then
 come for a game with no moves, which is harmless. When the catalog says the
 puzzle does not exist, or `restore` returns null, nothing can be continued
 and `p` opens, as today.
 
-### D3. Hold take-overs during the decision
+A save that was asked about without its puzzle is checked at Continue:
+`start()` would turn one that `restore` refuses into a blank game and write
+it. The loop then judges it again, now with its puzzle, and opens `p`.
 
-From the moment the numbers differ until the decision is done, `boot()`
-sets `loading`, so `adoptSaved()` waits; otherwise another tab's next save
-would start its game under the question and close it. It clears `loading`
-in a `finally` only while its ticket is still the newest, as
-`playerRequest` does, because a player request that came in owns the flag
-then. Afterwards, when this tab is stale, it takes the newer save over.
+### D3. Hold take-overs until the decision is done
 
-If a player request supersedes start-up before the question shows,
-`bootCurrent(mine)` is false and no question shows. While it shows, the
-modal dialog keeps the player from starting one.
+`boot()` sets `loading` before it fetches the address puzzle, so
+`adoptSaved()` waits until the decision is done. Otherwise another tab's
+save would start its game during a fetch, or under the question, and the
+link would be dropped without a question. The loop reads the newest save
+itself, so nothing is missed.
+
+`loading` is cleared in a `finally`, only while this ticket is still the
+newest, as `playerRequest` does, because a player request that came in owns
+the flag then. After it, a stale tab takes the newer save over only when a
+game is on screen: after a failed Continue the take-over would fail the
+same way and replace its message with the one for a stale tab. When the
+address names no puzzle that exists, `loading` is cleared before
+`resumeOrRandom()`, which calls `adoptSaved()` itself.
+
+The stale check in `startFallback()` stays: it takes another tab's newer
+game over without a question, which loses nothing.
 
 ### D4. The question
 

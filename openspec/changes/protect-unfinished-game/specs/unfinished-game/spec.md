@@ -24,7 +24,8 @@ address. It SHALL show no board before the answer.
 #### Scenario: A tab that could not load the newer game
 
 - **GIVEN** a tab that shows puzzle 100001 and says that the game changed
-  in another tab and could not load
+  in another tab and could not load, and that other game is an unfinished
+  game of puzzle 300001
 - **WHEN** the player reloads that tab
 - **THEN** the game asks before puzzle 100001 replaces the other tab's game
 
@@ -143,13 +144,28 @@ when the page is hidden or closed.
   the address
 - **THEN** the unfinished game is restored unchanged
 
-### Requirement: Another tab saves while the question is open
+### Requirement: Another tab saves before the decision
 
-A save by another tab SHALL NOT close the question. Continue SHALL restore
-the newest saved game. Opening the puzzle from the address SHALL replace
-only the game that the question was about: when another tab changed its
-board or its checkpoints or saved another game since, the game SHALL judge
-the newest save again and ask again when it is unfinished.
+A save by another tab while the page starts or while the question is open
+SHALL NOT answer or close the question. Continue SHALL restore the newest
+saved game. The puzzle from the address SHALL replace a saved game only as
+it was judged: when another tab changed its board or its checkpoints or
+saved another game since, the game SHALL judge the newest save and ask when
+it is unfinished.
+
+#### Scenario: A save while the address puzzle loads
+
+- **GIVEN** a page that starts with the address of puzzle 100001, which is
+  still loading
+- **WHEN** another tab saves a move in an unfinished game of puzzle 300001
+- **THEN** the page asks once puzzle 100001 has loaded
+
+#### Scenario: The first move while the save is judged
+
+- **GIVEN** a page that starts with the address of puzzle 100001 and judges
+  a saved game without moves, whose puzzle is still loading
+- **WHEN** the player enters the first digit of that game in another tab
+- **THEN** the page asks, and the digit is not lost
 
 #### Scenario: More moves in the other tab
 
@@ -165,6 +181,20 @@ the newest save again and ask again when it is unfinished.
   lose the unfinished game
 - **THEN** the game asks again, and nothing is lost yet
 
+#### Scenario: A checkpoint before the game is lost
+
+- **GIVEN** the question in one tab
+- **WHEN** the player only makes a checkpoint in another tab and then
+  chooses to lose the unfinished game
+- **THEN** the game asks again
+
+#### Scenario: Another game before the game is lost
+
+- **GIVEN** the question about puzzle 300001 in one tab
+- **WHEN** the player starts puzzle 200001 in another tab, enters a digit
+  there, and then chooses to lose the unfinished game
+- **THEN** the game asks again, about puzzle 200001
+
 #### Scenario: Only time passed
 
 - **GIVEN** the question in one tab, and another tab that saved the same
@@ -175,10 +205,19 @@ the newest save again and ask again when it is unfinished.
 ### Requirement: Puzzles chosen in the game start at once
 
 Go, a level button, New puzzle and Play again SHALL start their puzzle
-without this question.
+without this question. A puzzle chosen while a continued game still loads
+SHALL win over it.
 
 #### Scenario: Go with moves on the board
 
 - **GIVEN** a game with entered values
 - **WHEN** the player opens another puzzle number with Go
 - **THEN** that puzzle starts without a question
+
+#### Scenario: A level chosen while Continue loads
+
+- **GIVEN** Continue was chosen and the unfinished game's puzzle is still
+  loading
+- **WHEN** the player presses a level button
+- **THEN** a puzzle of that level is shown and stays, also after the other
+  one has loaded
