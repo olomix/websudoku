@@ -38,6 +38,8 @@ const keypad = createKeypad($("keypad"), {
   toggleMode,
   undo: () => undoRedo("undo"),
   redo: () => undoRedo("redo"),
+  checkpoint: makeCheckpoint,
+  rollback: (b) => edit(() => game.rollback(b)),
 });
 const solvedPanel = createSolvedPanel($("solved-panel"), {
   newPuzzle: () => void openRandom(game.level),
@@ -108,6 +110,9 @@ function render() {
     mode: settings.inputMode,
     canUndo: game.status === "playing" && game.history.length > 0,
     canRedo: game.status === "playing" && game.future.length > 0,
+    playing: game.status === "playing",
+    checkpoints: game.checkpoints,
+    currentCheckpoint: game.currentCheckpoint(),
   });
   header.render({
     level: game.level,
@@ -138,7 +143,8 @@ function move(dRow, dCol) {
 
 /**
  * Run one edit; afterwards save, refresh and react to completion.
- * @param {() => boolean | number | null} fn
+ * @param {() => boolean | number[] | null} fn true: the selected cell
+ *   changed; else the changed cells
  */
 function edit(fn) {
   if (game.status !== "playing") return;
@@ -150,7 +156,7 @@ function edit(fn) {
   }
   const changed = fn();
   if (changed === false || changed === null) return;
-  if (typeof changed === "number") wrong.delete(changed);
+  if (Array.isArray(changed)) changed.forEach((i) => wrong.delete(i));
   else if (selected !== null) wrong.delete(selected);
   storage.saveGame(game);
   if (message) say("");
@@ -174,6 +180,17 @@ function enterDigit(d, asCandidate) {
 /** @param {"undo" | "redo"} which */
 function undoRedo(which) {
   edit(() => game[which]());
+}
+
+/** Not an edit: the Check marks and the message stay. */
+function makeCheckpoint() {
+  if (storage.isStale()) {
+    void adoptSaved();
+    return;
+  }
+  if (!game.addCheckpoint()) return;
+  storage.saveGame(game);
+  render();
 }
 
 function afterEdit() {
@@ -385,14 +402,14 @@ function openLoad(text = "") {
 }
 
 /**
- * A load would replace progress the player may want: an unsolved board on
- * screen with moves, or, when the screen does not show the auto-save (no
- * game yet, or another tab saved a newer one), an unsolved auto-save. The
- * auto-save holds no givens, so it is not checked for moves (design D5).
+ * A load would replace progress the player may want: an unsolved game on
+ * screen with moves on its board or in a checkpoint, or, when the screen
+ * does not show the auto-save (no game yet, or another tab saved a newer
+ * one), an unsolved auto-save. The auto-save holds no givens, so it is not
+ * checked for moves.
  */
 function loadNeedsQuestion() {
-  if (game && game.status !== "solved" && game.values.some((v, i) =>
-    (v !== 0 && !game.isGiven(i)) || game.candidates[i] !== 0)) return true;
+  if (game && game.status !== "solved" && game.hasMoves()) return true;
   if (!game || storage.isStale()) {
     const saved = storage.peekGame();
     return Boolean(saved) && saved.status !== "solved";
@@ -560,6 +577,12 @@ async function adoptSaved() {
   if (sameBoard(saved)) {
     // An echo of this tab's own game: keep undo history, marks and dialogs.
     if (saved.elapsedMs > game.elapsedMs) game.timer.set(saved.elapsedMs);
+    // A checkpoint changes no cell. A tab with an older version of the game
+    // saves no list; then this tab keeps its own.
+    if (Array.isArray(saved.checkpoints)) {
+      game.setCheckpoints(saved.checkpoints);
+      render();
+    }
     storage.markRead(saved.rev);
     return;
   }

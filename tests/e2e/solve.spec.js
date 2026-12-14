@@ -152,7 +152,7 @@ test("digits go to the board after a cell click, even if the Puzzle # field had 
 
 test("Space after clicking a header button and a cell toggles notes, not the button", async ({ page }) => {
   await open(page, P.id);
-  await page.getByRole("button", { name: "Check" }).click();
+  await page.getByRole("button", { name: "Check", exact: true }).click();
   await cell(page, firstEmpty(P)).click();
   await page.keyboard.press("Space");
   await expect(page.locator(".keypad .mode")).toHaveAttribute("aria-pressed", "true");

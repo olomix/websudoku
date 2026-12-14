@@ -4,6 +4,8 @@
  * open its keyboard or zoom (research R7).
  */
 
+import { formatTime } from "../core/timer.js";
+
 /**
  * @param {HTMLElement} root
  * @param {object} act
@@ -12,6 +14,8 @@
  * @param {() => void} act.toggleMode
  * @param {() => void} act.undo
  * @param {() => void} act.redo
+ * @param {() => void} act.checkpoint
+ * @param {(board: string) => void} act.rollback
  */
 export function createKeypad(root, act) {
   const btn = (/** @type {string} */ label, /** @type {string} */ cls, /** @type {() => void} */ fn) => {
@@ -40,13 +44,57 @@ export function createKeypad(root, act) {
   const tools = document.createElement("div");
   tools.className = "tools";
   tools.append(mode, clear, undo, redo);
-  root.replaceChildren(...digits, tools);
+  const checkpoint = btn("Checkpoint", "btn checkpoint", act.checkpoint);
+  const list = document.createElement("ol");
+  list.setAttribute("aria-label", "Checkpoints");
+  const checkpoints = document.createElement("div");
+  checkpoints.className = "checkpoints";
+  checkpoints.append(checkpoint, list);
+  root.replaceChildren(...digits, tools, checkpoints);
+
+  /** @type {Map<string, HTMLButtonElement>} by board string */
+  let rows = new Map();
+
+  /**
+   * Buttons of checkpoints that stay are kept, so keyboard focus and the
+   * scroll position survive a new checkpoint.
+   * @param {import("../core/game.js").Checkpoint[]} items
+   */
+  function renderList(items) {
+    if (items.length === rows.size && items.every((c, k) => list.children[k]?.firstChild === rows.get(c.board))) return;
+    const added = items.length > 0 && !rows.has(items[0].board);
+    /** @type {typeof rows} */
+    const next = new Map();
+    for (const c of items) {
+      let b = rows.get(c.board);
+      if (!b) {
+        const time = formatTime(c.elapsedMs);
+        b = btn(time, "btn", () => act.rollback(c.board));
+        b.setAttribute("aria-label", `Go back to the checkpoint at ${time}`);
+      }
+      next.set(c.board, b);
+    }
+    for (const [board, b] of rows) if (!next.has(board)) b.parentElement?.remove();
+    items.forEach((c, k) => {
+      const b = /** @type {HTMLButtonElement} */ (next.get(c.board));
+      if (list.children[k]?.firstChild === b) return;
+      const li = b.parentElement ?? document.createElement("li");
+      if (!b.parentElement) li.append(b);
+      list.insertBefore(li, list.children[k] ?? null);
+    });
+    rows = next;
+    list.hidden = items.length === 0;
+    if (added) list.scrollLeft = 0;
+  }
+  list.hidden = true;
 
   /** @type {Record<string, string>} */
   const LABEL = { value: "Notes: off", candidate: "Notes: on", auto: "Notes: auto" };
 
   /**
-   * @param {{ mode: "value" | "candidate" | "auto", canUndo: boolean, canRedo: boolean }} v
+   * @param {{ mode: "value" | "candidate" | "auto", canUndo: boolean, canRedo: boolean,
+   *   playing: boolean, checkpoints: import("../core/game.js").Checkpoint[],
+   *   currentCheckpoint: string | null }} v
    */
   function render(v) {
     // Digits shrink only for notes; in auto one press gives a value.
@@ -57,6 +105,13 @@ export function createKeypad(root, act) {
     mode.textContent = LABEL[v.mode];
     undo.disabled = !v.canUndo;
     redo.disabled = !v.canRedo;
+    renderList(v.checkpoints);
+    checkpoint.disabled = !v.playing || v.currentCheckpoint !== null;
+    for (const [board, b] of rows) {
+      b.disabled = !v.playing;
+      if (board === v.currentCheckpoint) b.setAttribute("aria-current", "true");
+      else b.removeAttribute("aria-current");
+    }
   }
   return { render };
 }

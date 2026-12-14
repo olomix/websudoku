@@ -30,12 +30,12 @@ describe("game values", () => {
     const g = newGame();
     g.setValue(EMPTY, 1);
     g.setValue(EMPTY, 2);
-    expect(g.undo()).toBe(EMPTY);
+    expect(g.undo()).toEqual([EMPTY]);
     expect(g.values[EMPTY]).toBe(1);
-    expect(g.undo()).toBe(EMPTY);
+    expect(g.undo()).toEqual([EMPTY]);
     expect(g.values[EMPTY]).toBe(0);
     expect(g.undo()).toBeNull();
-    expect(g.redo()).toBe(EMPTY);
+    expect(g.redo()).toEqual([EMPTY]);
     expect(g.values[EMPTY]).toBe(1);
     g.setValue(3, 6);
     expect(g.redo()).toBeNull();

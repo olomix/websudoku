@@ -42,9 +42,11 @@ Validation (offline tool and catalog test):
 | `assisted` | boolean | True once a check found at least one mistake, or when the game was started by loading a board (OpenSpec capability `board-saves`, `openspec/specs/board-saves/spec.md`) |
 | `history` | Move[] | Undo stack; not saved (FR-030) |
 | `future` | Move[] | Redo stack; cleared by any new move |
+| `checkpoints` | { board, elapsedMs }[] | Points the player marked, newest first, at most 8; `board` is a board string, unique in the list and never solved (OpenSpec capability `board-checkpoints`, `openspec/specs/board-checkpoints/spec.md`) |
 
-**Move**: `{ cell, before: {value, candidates}, after: {value, candidates} }`.
-One user action = one move (FR-007). A final digit that clears candidates
+**Move**: a list of `{ cell, before: {value, candidates}, after: {value, candidates} }`.
+A digit, note or clear changes one cell; a rollback to a checkpoint changes
+many. One user action = one move (FR-007). A final digit that clears candidates
 is still one move.
 
 ### Invariants

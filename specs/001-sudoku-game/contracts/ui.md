@@ -45,6 +45,10 @@ Digit entry rules:
   cycles the three modes), Undo, Redo. Shown while the puzzle is not solved (a solved puzzle
   shows the solved panel instead, see Solved panel); on narrow
   screens it sits below the board.
+- Below the keypad tools: Checkpoint and the list of checkpoints, newest
+  first, labelled with their game time; choosing one rolls the board back.
+  Owned by the OpenSpec capability `board-checkpoints`
+  (`openspec/specs/board-checkpoints/spec.md`).
 - Input modes, including "Notes: auto", are owned by the OpenSpec capability
   `cell-input` (`openspec/specs/cell-input/spec.md`); the digit entry rules below cover off and on.
 - Header: level selector (Easy, Moderate, Hard, Evil), "Puzzle #" field with
