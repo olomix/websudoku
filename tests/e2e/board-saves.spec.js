@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { decodeBoard, encodeBoard } from "../../web/js/core/board-string.js";
-import { cell, fill, firstEmpty, open, puzzle, stubClipboard, type } from "./helpers.js";
+import { cell, fill, firstEmpty, open, openAndLose, puzzle, stubClipboard, type } from "./helpers.js";
 
 const P = puzzle(100001);
 const Q = puzzle(100002);
@@ -235,7 +235,7 @@ test.describe("load", () => {
     await page.click("#save");
     await page.click("#copy-board");
     const [text] = await page.evaluate(() => window.__copied);
-    await open(page, Q.id);
+    await openAndLose(page, Q.id);
     await loadText(page, text);
     await expect(page.locator(".info .id")).toHaveText(`#${P.id}`);
     expect(await cellsOf(page)).toEqual(before);
@@ -360,7 +360,7 @@ test.describe("load", () => {
     await expect(page.locator("dialog#replace-board")).toBeVisible();
     const other = await context.newPage();
     const R = puzzle(300001);
-    await open(other, R.id);
+    await openAndLose(other, R.id);
     const a = firstEmpty(R);
     await type(other, a, 8);
     await page.click("dialog#replace-board #back");

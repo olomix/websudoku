@@ -478,7 +478,10 @@ function setAddress(id) {
 
 /** Only the newest puzzle request may replace the board. */
 let request = 0;
-/** The newest player request is still loading; another tab's save waits. */
+/**
+ * The newest player request, or start-up deciding about the address, is not
+ * done yet; another tab's save waits.
+ */
 let loading = false;
 const LOAD_ERROR = "The puzzle could not load. Check the connection and try again.";
 const STALE = "This game changed in another tab and could not load here. " +
@@ -632,9 +635,10 @@ setInterval(() => {
 
 /**
  * Start-up holds the first request ticket. A player request (level button,
- * Go) or another tab's save taken over while start-up loads wins: start-up
- * then starts nothing. A catalog that cannot load throws; nothing new is
- * started then, so the saved game is never replaced by a network error.
+ * Go) that comes while start-up loads wins: start-up then starts nothing.
+ * Another tab's save waits until the address is decided. A catalog that
+ * cannot load throws; nothing new is started then, so the saved game is
+ * never replaced by a network error.
  * @param {number} mine
  */
 async function boot(mine) {
@@ -642,17 +646,115 @@ async function boot(mine) {
   const saved = storage.loadGame();
   const param = new URL(location.href).searchParams.get("id");
   const parsed = param === null ? null : parseId(param);
-  const p = parsed ? await getPuzzle(parsed.id) : null;
-  if (!bootCurrent(mine)) return;
-  if (p) {
-    if (saved?.puzzleId === p.id && storage.isStale()) await adoptSaved();
-    else start(p, saved?.puzzleId === p.id ? saved : null);
-  } else {
-    await resumeOrRandom(saved, mine);
-    if (param !== null && game && mine === request) {
-      dialogs.showNotFound(param, () => void openRandom(game?.level ?? 1));
+  if (parsed) {
+    loading = true;
+    try {
+      const p = await getPuzzle(parsed.id);
+      if (!bootCurrent(mine)) return;
+      if (p) {
+        await openAddress(p, mine);
+        return;
+      }
+    } finally {
+      // A player request that came in owns the flag now.
+      if (mine === request) {
+        loading = false;
+        if (game && storage.isStale()) void adoptSaved();
+      }
     }
   }
+  await resumeOrRandom(saved, mine);
+  if (param !== null && game && mine === request) {
+    dialogs.showNotFound(param, () => void openRandom(game?.level ?? 1));
+  }
+}
+
+/**
+ * Open the puzzle of the address. A link, a reload and a tab the browser
+ * put to sleep all start here, so an unfinished game of another puzzle is
+ * replaced only after a question. Other tabs can save during every wait:
+ * the loop always works on the newest save.
+ * @param {{ id: number, level: 1|2|3|4, givens: string }} p
+ * @param {number} mine start-up's request ticket
+ */
+async function openAddress(p, mine) {
+  for (;;) {
+    const saved = storage.peekGame();
+    if (saved?.puzzleId === p.id) {
+      storage.markRead(saved.rev);
+      start(p, saved);
+      return;
+    }
+    if (saved) {
+      const ask = await isUnfinished(saved);
+      if (!bootCurrent(mine)) return;
+      if (!sameProgress(saved, storage.peekGame())) continue;
+      if (ask) {
+        const lose = await dialogs.askUnfinished({
+          puzzleId: saved.puzzleId,
+          level: /** @type {{ level: 1|2|3|4 }} */ (parseId(saved.puzzleId)).level,
+          elapsedMs: saved.elapsedMs,
+          checkpoints: Array.isArray(saved.checkpoints) && saved.checkpoints.length > 0,
+        }, p);
+        if (!bootCurrent(mine)) return;
+        if (!lose) {
+          if (await continueSaved(mine)) return;
+          continue;
+        }
+        if (!sameProgress(saved, storage.peekGame())) continue;
+      }
+    }
+    // No await since the save was compared: this writes over it.
+    start(p);
+    return;
+  }
+}
+
+/**
+ * The save holds moves the player would lose. When its puzzle cannot load
+ * now, an unsolved save counts as unfinished.
+ * @param {any} saved
+ */
+async function isUnfinished(saved) {
+  if (saved.status === "solved") return false;
+  let p;
+  try {
+    p = await getPuzzle(saved.puzzleId);
+  } catch (e) {
+    console.error(e);
+    return true;
+  }
+  return p !== null && (Game.restore(saved, puzzleOf(p))?.hasMoves() ?? false);
+}
+
+/**
+ * Restore the newest save.
+ * @param {number} mine start-up's request ticket
+ * @returns {Promise<boolean>} false when there is nothing to restore;
+ *   start() would make such a save a blank game
+ */
+async function continueSaved(mine) {
+  const saved = storage.peekGame();
+  const p = saved ? await getPuzzle(saved.puzzleId) : null;
+  if (!bootCurrent(mine)) return true;
+  if (!p || !Game.restore(saved, puzzleOf(p))) return false;
+  storage.markRead(saved.rev);
+  start(p, saved);
+  return true;
+}
+
+/**
+ * Two saves hold the same progress. Time, pause and revision do not count:
+ * a tab saves itself when the player leaves it.
+ * @param {any} a
+ * @param {any} b
+ */
+function sameProgress(a, b) {
+  const key = (/** @type {any} */ s) => s && JSON.stringify([
+    s.puzzleId, s.status === "solved", s.values, s.candidates,
+    Array.isArray(s.checkpoints) ? s.checkpoints.map((/** @type {any} */ c) => c?.board) : [],
+  ]);
+  return key(a) === key(b);
 }
 
 /** @param {number} mine */
@@ -690,8 +792,8 @@ const START_ERROR = "The game could not start. Check the connection and reload t
  */
 async function startFallback() {
   // Another tab saved a newer game while this request ran (a load question
-  // can stay open as long as the player likes): take it over. Booting would
-  // read it as current and force the address puzzle over it.
+  // can stay open as long as the player likes): take it over, so booting
+  // does not ask about a game the player has just gone on with.
   if (storage.isStale()) {
     await adoptSaved();
     if (game || storage.isStale()) return;
