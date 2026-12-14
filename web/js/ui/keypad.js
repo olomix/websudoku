@@ -59,8 +59,8 @@ export function createKeypad(root, act) {
   const keyOf = (/** @type {import("../core/game.js").Checkpoint} */ c) => `${c.elapsedMs} ${c.board}`;
 
   /**
-   * Buttons of checkpoints that stay are kept, so keyboard focus and the
-   * scroll position survive a new checkpoint.
+   * Buttons of checkpoints that stay are kept, so keyboard focus survives a
+   * new checkpoint. A new one scrolls the list back to its start.
    * @param {import("../core/game.js").Checkpoint[]} items
    */
   function renderList(items) {

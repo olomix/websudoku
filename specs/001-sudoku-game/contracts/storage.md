@@ -32,7 +32,8 @@ absent. A failed write never stops the game.
   does not write; it loads the newer save instead (on the `storage` event).
   It counts the newer `rev` as read only once that game is in use. If the
   newer save holds the same board, the tab keeps its own game (undo history,
-  Check marks, open dialogs) and only takes the longer elapsed time.
+  Check marks, open dialogs) and only takes the longer elapsed time and the
+  checkpoints (below).
   Starting a new puzzle on purpose writes regardless, and a newer save that
   arrives while the newest such request loads waits until it ends. The
   automatic Easy puzzle on a first visit is not on purpose: it never
