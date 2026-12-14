@@ -8,7 +8,7 @@ The game is plain HTML, CSS and JavaScript modules in `web/`. It has no
 build step, no server code and no runtime dependencies; any static host
 serves it.
 
-Play it at **https://alek.ws/websudoku/**.
+Play it at **https://sudoku.alek.ws/**.
 
 ## Run
 
