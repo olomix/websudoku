@@ -31,6 +31,16 @@ Visual baselines in `tests/e2e/visual.spec.js-snapshots/` are per engine
 and per OS. After an intended board change, refresh them with
 `npx playwright test visual --update-snapshots` and review the images.
 
+## Link preview and icons
+
+`npm run images` draws `web/og.png`, `web/favicon-32.png` and
+`web/apple-touch-icon.png` again from the real board and `web/favicon.svg`.
+Run it after a change of the board's look or of the icon, and review the
+images. It needs the Chromium that `npx playwright install` adds.
+
+`og:image` in `web/index.html` must be an absolute address. When the game
+moves to another domain, change it there and at the top of this file.
+
 ## Puzzles
 
 Puzzles live in `web/puzzles/`: 10,000 per level, split into files of

@@ -83,7 +83,7 @@ board's look.
 - Unit (`tests/unit/page-preview.test.js`): reads `index.html`, the catalog
   index and the PNG headers. No browser is needed.
 - E2E (`tests/e2e/iframe.spec.js`), all four projects: the test starts a
-  small HTTP server on `127.0.0.1` with a free port. Its page has a button
+  small HTTP server on `127.0.0.1` with a free port. Its page has a field
   that takes the focus, and an iframe of `http://localhost:8080` with
   `sandbox="allow-scripts allow-same-origin allow-forms"`, like a catalog.
   The two hosts are different sites. Every test waits until the puzzle has
