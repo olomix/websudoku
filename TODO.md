@@ -11,8 +11,12 @@ Every action must work from the keyboard, without a mouse or touch.
   (Easy, Moderate, Hard, Evil), the "Puzzle #" field and Go, Check, Copy
   link, Save, Load, Checkpoint and the checkpoint list, Pause/Resume, the
   theme switch, "Show conflicts", and the buttons in dialogs (Share result,
-  New puzzle, Random puzzle, Close; in the Save and Load dialogs: Save, Copy as text, Replace, Back, Paste
-  from clipboard, Load and Delete on each saved board, Close).
+  New puzzle, Random puzzle, Close; in the Save and Load dialogs: Save, Copy
+  as text, Replace, Back, Paste from clipboard, Load and Delete on each saved
+  board, Close).
+- `Tab` / `Shift`+`Tab` move to the next / previous cell, not to the next
+  button. Buttons get their own keys instead.
+- Select a checkpoint from the list with a key, to roll back to it.
 - Add navigation shortcuts: move between the board, the keypad and the
   header controls, and jump to the first empty cell or the next empty cell.
 - Show the key on every button and control (for example "Check (C)"), and in
