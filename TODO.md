@@ -23,3 +23,18 @@ Every action must work from the keyboard, without a mouse or touch.
   its tooltip, so the player can learn the key instead of clicking.
 - Keep the existing keys (digits, Shift + digit, arrows, `N`/Space, `P`,
   undo/redo, Backspace/Delete) and avoid keys the browser already uses.
+
+## Set a cell with notes to one digit in "Notes: auto"
+
+In "Notes: auto", a digit press on a cell with several notes adds or removes
+that one note. When the player knows the value, there is no single press
+that sets it and drops the other notes. Today it takes two: Clear
+(Backspace), then the digit, which are also two undo steps.
+
+- Add one action that makes the pressed digit the value of the cell, from
+  any notes, as one undo step.
+- `Shift` + digit is the first idea, but it already edits notes in every
+  mode (`cell-input` spec). In "Notes: auto" a plain digit does almost the
+  same, so it could get the new meaning in that mode only.
+- The keypad needs a way too, for phones: for example a long press on a
+  digit.
