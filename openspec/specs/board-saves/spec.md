@@ -191,8 +191,8 @@ at once.
 
 ### Requirement: Confirm before a load replaces progress
 
-When the board on screen is unsolved and has a value or a note entered by
-the player, or, while no board is shown or the shown board is out of date
+When the game on screen is unsolved and its board or one of its checkpoints
+has a value or a note entered by the player, or, while no board is shown or the shown board is out of date
 because another tab saved a newer game, an unsolved auto-saved game exists,
 the game SHALL ask before a load replaces it. When the player declines, the
 current game SHALL stay unchanged.
@@ -203,9 +203,17 @@ current game SHALL stay unchanged.
 - **WHEN** the player loads a saved board and declines the question
 - **THEN** the current board, time and undo history are unchanged
 
+#### Scenario: Progress only in a checkpoint
+
+- **GIVEN** a checkpoint with entered values, and a board that was rolled
+  back to only its given cells
+- **WHEN** the player loads a saved board and declines the question
+- **THEN** the board and all checkpoints are unchanged
+
 #### Scenario: Board without progress
 
-- **GIVEN** a board with only its given cells
+- **GIVEN** a board with only its given cells, and no checkpoint with a
+  value or a note entered by the player
 - **WHEN** the player loads a saved board
 - **THEN** the board is loaded without a question
 
