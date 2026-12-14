@@ -16,6 +16,7 @@ absent. A failed write never stops the game.
   "status": "playing",
   "pauseReason": null,
   "assisted": false,
+  "checkpoints": [{ "board": "ws1.300042.…", "elapsedMs": 242000 }],
   "savedAt": "2026-11-23T10:15:00Z",
   "rev": 17
 }
@@ -31,7 +32,8 @@ absent. A failed write never stops the game.
   does not write; it loads the newer save instead (on the `storage` event).
   It counts the newer `rev` as read only once that game is in use. If the
   newer save holds the same board, the tab keeps its own game (undo history,
-  Check marks, open dialogs) and only takes the longer elapsed time.
+  Check marks, open dialogs) and only takes the longer elapsed time and the
+  checkpoints (below).
   Starting a new puzzle on purpose writes regardless, and a newer save that
   arrives while the newest such request loads waits until it ends. The
   automatic Easy puzzle on a first visit is not on purpose: it never
@@ -39,6 +41,13 @@ absent. A failed write never stops the game.
 - A tab that cannot load the newer save stays out of date: it ignores
   edits, says so in the message line, and tries again on focus, when the
   page becomes visible, and on the next edit.
+- `checkpoints` are the marked points of this game, newest first, at most 8;
+  `board` is a board string (see `ws:v1:saves`). The field is optional: an
+  older save has none. An entry that does not decode or does not fit the
+  puzzle is dropped, and the game is still restored. When a newer save holds
+  the same board, the tab takes over its checkpoints too. Owned by the
+  OpenSpec capability `board-checkpoints`
+  (`openspec/specs/board-checkpoints/spec.md`).
 - The 5-second save runs only in the focused tab.
 - A restored game is not written back on load.
 - Restore is rejected (key deleted) if a given cell in `values` differs from

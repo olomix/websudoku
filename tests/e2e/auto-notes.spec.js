@@ -74,7 +74,7 @@ test("Check marks a wrong digit entered in auto mode", async ({ page }) => {
   await auto(page);
   const i = firstEmpty(P);
   await type(page, i, P.solution[i] === 9 ? 1 : 9);
-  await page.getByRole("button", { name: "Check" }).click();
+  await page.getByRole("button", { name: "Check", exact: true }).click();
   await expect(page.locator("#message")).toHaveText("1 mistake.");
   await expect(cell(page, i)).toHaveClass(/\bwrong\b/);
 });

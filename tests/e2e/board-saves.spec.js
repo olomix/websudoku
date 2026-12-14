@@ -441,7 +441,7 @@ test.describe("load", () => {
     await open(page, P.id);
     const a = firstEmpty(P);
     await type(page, a, P.solution[a] === 9 ? 1 : 9);
-    await page.getByRole("button", { name: "Check" }).click();
+    await page.getByRole("button", { name: "Check", exact: true }).click();
     await expect(page.locator(".cell.wrong")).toHaveCount(1);
     await loadText(page, boardOf(P, (v) => { v[a] = P.solution[a] === 9 ? 1 : 9; }));
     await page.click("dialog#replace-board #replace");

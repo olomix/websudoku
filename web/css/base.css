@@ -156,10 +156,25 @@ button, select, input { font: inherit; color: inherit; }
 .keypad .mode[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 /* Auto differs from on: outlined in the accent color instead of filled. */
 .keypad .mode.auto { background: var(--panel); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+/* Phone: one row, and the list scrolls by itself, never the page. */
+.checkpoints { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
+.checkpoints .btn { flex: none; padding: 8px 10px; }
+.checkpoints ol {
+  list-style: none; margin: 0; padding: 0; display: flex; gap: 6px;
+  flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: thin;
+}
+.checkpoints ol[hidden] { display: none; }
+.checkpoints ol .btn { font-variant-numeric: tabular-nums; }
+.checkpoints ol .btn[aria-current="true"] {
+  color: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent);
+}
 
 @media (min-width: 760px) {
   .keypad { width: 210px; grid-template-columns: repeat(3, 1fr); }
   .keypad .tools { grid-template-columns: repeat(2, 1fr); }
+  .checkpoints, .checkpoints ol { flex-direction: column; align-items: stretch; }
+  .checkpoints ol { overflow-x: visible; }
+  .checkpoints ol .btn { width: 100%; padding: 5px 10px; }
 }
 
 .message { min-height: 1.4em; margin: 12px 0 0; text-align: center; color: var(--muted); }

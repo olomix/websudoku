@@ -33,7 +33,7 @@ test("after a reload the panel shows the same time and label, and keys change no
   await expect(panelField(page, "time")).toHaveText(time);
   await expect(panelField(page, "result")).toHaveText("clean");
   await expect(page.getByRole("button", { name: "Pause" })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Check" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Check", exact: true })).toBeDisabled();
   const i = firstEmpty(P);
   const before = await cell(page, i).textContent();
   await cell(page, i).click();

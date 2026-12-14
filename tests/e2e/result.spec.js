@@ -21,7 +21,7 @@ test("a check with mistakes makes the result assisted (US4 scenario 3)", async (
   await open(page, P.id);
   const a = firstEmpty(P);
   await type(page, a, P.solution[a] === 9 ? 1 : 9);
-  await page.getByRole("button", { name: "Check" }).click();
+  await page.getByRole("button", { name: "Check", exact: true }).click();
   await fill(page, P);
   await expect(page.locator('dialog#completion [data-field="result"]')).toHaveText("assisted");
 });
