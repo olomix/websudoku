@@ -204,7 +204,13 @@ test.describe("the answer", () => {
     await page.goto(`/?id=${X.id}`);
     await expect(question(page)).toBeVisible();
     const before = await savedText(page);
-    await page.close({ runBeforeUnload: false });
+    // close() may skip the handlers that save a game, so run them first.
+    await page.evaluate(() => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+      document.dispatchEvent(new Event("visibilitychange"));
+      window.dispatchEvent(new Event("pagehide"));
+    });
+    await page.close();
     const next = await context.newPage();
     await next.goto("/puzzles/index.json");
     expect(await savedText(next)).toBe(before);
