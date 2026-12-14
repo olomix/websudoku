@@ -161,6 +161,12 @@ test("Check marks: a checkpoint keeps them, a rollback clears only changed cells
   await list(page).last().click();
   await expect(cell(page, A)).toHaveClass(/\bwrong\b/);
   await expect(page.locator(".cell.wrong")).toHaveCount(1);
+  await undo(page).click();
+  await button(page, "Check").click();
+  await expect(page.locator(".cell.wrong")).toHaveCount(2);
+  await redo(page).click();
+  await expect(cell(page, A)).toHaveClass(/\bwrong\b/);
+  await expect(page.locator(".cell.wrong")).toHaveCount(1);
 });
 
 test("a rollback keeps a clean result clean", async ({ page }) => {
@@ -258,6 +264,22 @@ test.describe("load", () => {
     await expect(page.locator(".info .id")).toHaveText(`#${Q.id}`);
     await expect(page.locator("dialog#replace-board")).toHaveCount(0);
   });
+});
+
+test("a checkpoint of the same board from another tab shows its own time", async ({ page, context }) => {
+  await open(page, P.id);
+  await patchSave(page, { checkpoints: [{ board: boardOf(P), elapsedMs: 242_000 }] });
+  await expect(list(page)).toHaveText(["4:02"]);
+  const other = await context.newPage();
+  await open(other, P.id);
+  await other.evaluate((board) => {
+    const g = JSON.parse(localStorage.getItem("ws:v1:game"));
+    localStorage.setItem("ws:v1:game", JSON.stringify({
+      ...g, checkpoints: [{ board, elapsedMs: 5000 }], rev: g.rev + 1000,
+    }));
+  }, boardOf(P));
+  await expect(list(page)).toHaveText(["0:05"]);
+  await expect(list(page).first()).toHaveAccessibleName("Go back to the checkpoint at 0:05");
 });
 
 test("a checkpoint from another tab shows up, keeps undo, and is not lost", async ({ page, context }) => {

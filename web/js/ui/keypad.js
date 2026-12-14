@@ -52,8 +52,11 @@ export function createKeypad(root, act) {
   checkpoints.append(checkpoint, list);
   root.replaceChildren(...digits, tools, checkpoints);
 
-  /** @type {Map<string, HTMLButtonElement>} by board string */
+  /** @type {Map<string, HTMLButtonElement>} */
   let rows = new Map();
+  // The time is part of the key: another tab can replay this puzzle and make
+  // a checkpoint of the same board at another time.
+  const keyOf = (/** @type {import("../core/game.js").Checkpoint} */ c) => `${c.elapsedMs} ${c.board}`;
 
   /**
    * Buttons of checkpoints that stay are kept, so keyboard focus and the
@@ -61,22 +64,22 @@ export function createKeypad(root, act) {
    * @param {import("../core/game.js").Checkpoint[]} items
    */
   function renderList(items) {
-    if (items.length === rows.size && items.every((c, k) => list.children[k]?.firstChild === rows.get(c.board))) return;
-    const added = items.length > 0 && !rows.has(items[0].board);
+    if (items.length === rows.size && items.every((c, k) => list.children[k]?.firstChild === rows.get(keyOf(c)))) return;
+    const added = items.length > 0 && !rows.has(keyOf(items[0]));
     /** @type {typeof rows} */
     const next = new Map();
     for (const c of items) {
-      let b = rows.get(c.board);
+      let b = rows.get(keyOf(c));
       if (!b) {
         const time = formatTime(c.elapsedMs);
         b = btn(time, "btn", () => act.rollback(c.board));
         b.setAttribute("aria-label", `Go back to the checkpoint at ${time}`);
       }
-      next.set(c.board, b);
+      next.set(keyOf(c), b);
     }
-    for (const [board, b] of rows) if (!next.has(board)) b.parentElement?.remove();
+    for (const [key, b] of rows) if (!next.has(key)) b.parentElement?.remove();
     items.forEach((c, k) => {
-      const b = /** @type {HTMLButtonElement} */ (next.get(c.board));
+      const b = /** @type {HTMLButtonElement} */ (next.get(keyOf(c)));
       if (list.children[k]?.firstChild === b) return;
       const li = b.parentElement ?? document.createElement("li");
       if (!b.parentElement) li.append(b);
@@ -107,9 +110,10 @@ export function createKeypad(root, act) {
     redo.disabled = !v.canRedo;
     renderList(v.checkpoints);
     checkpoint.disabled = !v.playing || v.currentCheckpoint !== null;
-    for (const [board, b] of rows) {
+    for (const c of v.checkpoints) {
+      const b = /** @type {HTMLButtonElement} */ (rows.get(keyOf(c)));
       b.disabled = !v.playing;
-      if (board === v.currentCheckpoint) b.setAttribute("aria-current", "true");
+      if (c.board === v.currentCheckpoint) b.setAttribute("aria-current", "true");
       else b.removeAttribute("aria-current");
     }
   }
